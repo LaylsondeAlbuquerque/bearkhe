@@ -1,5 +1,6 @@
 tmp/
 fontes-locais/
+fontes-externas/
 node_modules/
 .venv/
 __pycache__/

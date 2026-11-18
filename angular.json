@@ -20,24 +20,14 @@
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
-                "glob": "*.json",
-                "input": "data/word-forms",
-                "output": "data/word-forms"
-              },
-              {
-                "glob": "*.json",
-                "input": "data/reading",
-                "output": "data/reading"
+                "glob": "**/*.json",
+                "input": "data",
+                "output": "data"
               },
               {
                 "glob": "**/*",
                 "input": "assets",
                 "output": "assets"
-              },
-              {
-                "glob": "*.json",
-                "input": "data",
-                "output": "data"
               },
               {
                 "glob": "LICENSE",

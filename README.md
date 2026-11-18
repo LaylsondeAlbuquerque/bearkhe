@@ -27,7 +27,7 @@ Projeto idealizado e conduzido por **Laylson de Albuquerque** ([GitHub](https://
 
 O progresso é salvo **somente no navegador**. Sem marcação manual, um vocábulo é considerado aprendido depois de acertos em três dias diferentes; repetições no mesmo dia não aceleram esse marcador. A marcação **Já aprendida** também entra nas contagens, sem inventar acertos ou datas. **Revisar** mantém a palavra nesse grupo até você alterar ou remover a marcação; um erro em uma palavra marcada como já aprendida a devolve para revisão. Os pontos do repertório mostram apenas dias reais com acertos. É possível exportar/importar o histórico, incluindo as marcações, em Meu progresso. Leituras concluídas não equivalem a uma certificação de domínio.
 
-O percentual do núcleo dos 300 é calculado das ocorrências no corpus identificado nos metadados. Trata-se de cobertura lexical por lema, não de compreensão de passagens. Consulte [data/vocabulary.json](data/vocabulary.json) para os números, a seleção independente e a conferência com o repertório bibliográfico.
+O percentual do núcleo dos 300 é calculado das ocorrências no corpus identificado nos metadados. Trata-se de cobertura lexical por lema, não de compreensão de passagens. Consulte [data/greek/vocabulary/entries.json](data/greek/vocabulary/entries.json) para os números, a seleção independente e a conferência com o repertório bibliográfico.
 
 Os artigos atuais exibem “Texto produzido por IA”. Para futuros artigos de autoria humana, o campo opcional `author` identifica o autor no mesmo espaço. Os textos e análises podem ser revisados conforme novas fontes forem conferidas.
 
@@ -35,7 +35,7 @@ Os artigos atuais exibem “Texto produzido por IA”. Para futuros artigos de a
 
 No repertório, clicar no vocábulo abre uma ficha com o significado lexical básico e as formas encontradas no NT. A ficha reúne as análises morfológicas registradas no MACULA e explicita a coincidência de nominativo/acusativo neutros (também vocativo para substantivos e adjetivos), identificando alternativas não atestadas. Não constitui um paradigma exaustivo. O botão “Praticar palavra” continua disponível na ficha.
 
-Os dados são carregados sob demanda de `data/word-forms/`, em 64 blocos. Para regenerá-los a partir da fonte local revisada, execute `npm run forms:build`. O gerador reaproveita as correções de lemas do repertório e confere todas as frequências. Os testes verificam cobertura, contagens e as alternativas morfológicas acrescentadas. Não se geram traduções por flexão; usa-se o significado português já existente no repertório.
+Os dados são carregados sob demanda de `data/greek/vocabulary/forms/`, em 64 blocos. Para regenerá-los a partir da fonte local revisada, execute `npm run forms:build`. O gerador reaproveita as correções de lemas do repertório e confere todas as frequências. Os testes verificam cobertura, contagens e as alternativas morfológicas acrescentadas. Não se geram traduções por flexão; usa-se o significado português já existente no repertório.
 
 | Decisão | Aplicação no projeto |
 | --- | --- |
@@ -100,13 +100,17 @@ O vermelho do tema claro permanece `#E7000B`; o escuro usa `#DF5B62`, um vermelh
 
 ## Estrutura
 
+Na branch de transição do Bearkhe, a entrada `#/` abre a escolha de idioma. O botão **Grego** leva a `#/grego/home`. O componente provisório está em [language-choice](src/app/features/home/language-choice/). As configurações de cada formação ficam em [languages](src/app/languages/).
+
+Os dados distribuíveis ficam em `data/greek/` e, futuramente, em `data/hebrew/`. Para preparar o lote hebraico, os repositórios de origem poderão ser baixados em `fontes-locais/hebrew/`. Essa pasta fica fora do Git e da compilação. A build mantém cópias nos endereços de dados anteriores para abas gregas abertas durante a transição.
+
 - [src/main.ts](src/main.ts): bootstrap do Angular e roteador por hash.
-- `src/app/app.component.*`: navegação, busca global, tema e layout.
-- [src/app/pages/](src/app/pages/): início, percursos, aulas, artigos, progresso e apresentação.
-- [src/app/study/](src/app/study/): serviço de sessões e componentes de flashcards/prática.
-- [src/app/words/](src/app/words/): repertório com busca, filtros e paginação.
-- [content.service.ts](src/app/content.service.ts) e [progress.service.ts](src/app/progress.service.ts): conteúdo e persistência.
-- [src/app/models.ts](src/app/models.ts): tipos e definições do curso.
+- `src/app/features/formation/greek-shell.component.*`: navegação, busca global, tema e layout.
+- [src/app/features/](src/app/features/): início, percursos, aulas, artigos, progresso e apresentação.
+- [src/app/features/study/](src/app/features/study/): serviço de sessões e componentes de flashcards/prática.
+- [src/app/features/vocabulary/](src/app/features/vocabulary/): repertório com busca, filtros e paginação.
+- [content.service.ts](src/app/content/content.service.ts) e [progress.service.ts](src/app/features/progress/progress.service.ts): conteúdo e persistência.
+- [src/app/content/models.ts](src/app/content/models.ts): tipos e definições do curso.
 - [core.js](core.js) e [catalog.js](catalog.js): lógica pura de revisão, seleção e indexação, com declarações TypeScript.
 - [appearance.js](appearance.js): canvas com ciclo de vida integrado ao componente de início.
 - [angular.json](angular.json): build, estilos e lista explícita dos arquivos públicos.
@@ -122,17 +126,17 @@ Não envie `tmp/`, a biblioteca de PDFs, `node_modules/`, caches Angular ou arqu
 
 ## Editar o conteúdo
 
-- [data/morphology.json](data/morphology.json): aulas e exercícios de morfologia.
-- [data/syntax.json](data/syntax.json): aulas e exercícios de sintaxe.
-- [data/vocabulary-lessons.json](data/vocabulary-lessons.json): aulas e exercícios de vocabulário.
-- [data/semantics.json](data/semantics.json): 48 aulas e exercícios de semântica, agrupados em 12 módulos.
-- `data/articles-morphology.json`, `data/articles-syntax.json`, `data/articles-vocabulary.json` e `data/articles-semantics.json`: artigos de aprofundamento.
-- [data/vocabulary.json](data/vocabulary.json): lemas, glossas, frequências e metadados.
+- [data/greek/lessons/morphology.json](data/greek/lessons/morphology.json): aulas e exercícios de morfologia.
+- [data/greek/lessons/syntax.json](data/greek/lessons/syntax.json): aulas e exercícios de sintaxe.
+- [data/greek/lessons/vocabulary.json](data/greek/lessons/vocabulary.json): aulas e exercícios de vocabulário.
+- [data/greek/lessons/semantics.json](data/greek/lessons/semantics.json): 48 aulas e exercícios de semântica, agrupados em 12 módulos.
+- `data/greek/articles/morphology.json`, `data/greek/articles/syntax.json`, `data/greek/articles/vocabulary.json` e `data/greek/articles/semantics.json`: artigos de aprofundamento.
+- [data/greek/vocabulary/entries.json](data/greek/vocabulary/entries.json): lemas, glossas, frequências e metadados.
 - [CONTRIBUTING-CONTENT.md](CONTRIBUTING-CONTENT.md): formato das lições e questões.
 
 IDs estáveis preservam o vínculo com o histórico local. Campos `kind` suportados: `choice`, `parse`, `match` e `order`. As respostas sempre são escolhidas pela interface. Após editar conteúdo, execute as verificações e publique o novo build. O workflow faz isso automaticamente nos pushes para main.
 
-Os scripts [vocabulary-fetch.py](scripts/vocabulary-fetch.py) e [vocabulary-build.py](scripts/vocabulary-build.py) reproduzem a seleção independente usando dados abertos fixados por commit e checksum. A comparação bibliográfica privada não é requisito para executar o site ou reproduzir a seleção. A pasta `tmp/` é excluída do Git; ali ficam caches e materiais de conferência que **não devem ser publicados**.
+Os scripts [vocabulary-fetch.py](scripts/greek/vocabulary-fetch.py) e [vocabulary-build.py](scripts/greek/vocabulary-build.py) reproduzem a seleção independente usando dados abertos fixados por commit e checksum. A comparação bibliográfica privada não é requisito para executar o site ou reproduzir a seleção. A pasta `tmp/` é excluída do Git; ali ficam caches e materiais de conferência que **não devem ser publicados**.
 
 ### Áudio erasmiano
 
@@ -156,12 +160,12 @@ As gramáticas e os léxicos consultados não são redistribuídos. Não há PDF
 
 A rota `#/reading` filtra versículos do SBLGNT por todos os lemas aprendidos no progresso existente. O índice é carregado ao abrir a aba; textos são carregados por livro, com páginas de até 30 versículos. Revisão manual bloqueia a palavra conforme a regra existente. Não há alteração de progresso ao ler.
 
-Os flashcards e a prática de vocabulário também oferecem seleção por livro. O seletor mostra quantos lemas distintos faltam aprender em cada livro, incluindo nomes próprios, conforme o progresso real. A ordem pode seguir frequência dentro do livro (desempate por primeira aparição) ou primeira aparição no texto. O estado de aprendizado é aplicado depois da seleção do livro; a sessão usa a ordem escolhida. O conjunto principal tem apenas quatro opções: NT completo, livro, mais frequentes e nível selecionado. Revisões agendadas e palavras nunca praticadas ficam no seletor de estado, sem duplicar opções de conjunto. Os dados `data/reading/vocabulary-books.json` são gerados junto com a leitura e carregados somente quando o aluno escolhe estudar por livro. Frequências são de ocorrências; progresso conta lemas únicos, sem contar cada flexão separadamente.
+Os flashcards e a prática de vocabulário também oferecem seleção por livro. O seletor mostra quantos lemas distintos faltam aprender em cada livro, incluindo nomes próprios, conforme o progresso real. A ordem pode seguir frequência dentro do livro (desempate por primeira aparição) ou primeira aparição no texto. O estado de aprendizado é aplicado depois da seleção do livro; a sessão usa a ordem escolhida. O conjunto principal tem apenas quatro opções: NT completo, livro, mais frequentes e nível selecionado. Revisões agendadas e palavras nunca praticadas ficam no seletor de estado, sem duplicar opções de conjunto. Os dados `data/greek/reading/vocabulary-books.json` são gerados junto com a leitura e carregados somente quando o aluno escolhe estudar por livro. Frequências são de ocorrências; progresso conta lemas únicos, sem contar cada flexão separadamente.
 
-Para regenerar os dados: `npm run reading:build`. O script aceita `--text-dir`, `--tsv`, `--vocab`, `--out` e `--audit` quando executado diretamente com Python. As fontes padrão ficam em `fontes-locais/sblgnt/sblgnt-text-fonte/data/sblgnt/text` e `fontes-locais/macula-greek/SBLGNT/tsv/macula-greek-SBLGNT.tsv`. São arquivos locais, não distribuídos no build. O TSV deve coincidir com o checksum fixado no vocabulário. O site publicado utiliza somente os derivados `data/reading/*.json`, gerados previamente; não requer Python nem acesso às fontes originais durante a navegação.
+Para regenerar os dados: `npm run reading:build`. O script aceita `--text-dir`, `--tsv`, `--vocab`, `--out` e `--audit` quando executado diretamente com Python. As fontes padrão ficam em `fontes-locais/sblgnt/sblgnt-text-fonte/data/sblgnt/text` e `fontes-locais/macula-greek/SBLGNT/tsv/macula-greek-SBLGNT.tsv`. São arquivos locais, não distribuídos no build. O TSV deve coincidir com o checksum fixado no vocabulário. O site publicado utiliza somente os derivados `data/greek/reading/*.json`, gerados previamente; não requer Python nem acesso às fontes originais durante a navegação.
 
 O relatório local `tmp/reading-audit/report.json` contém checksums dos 27 livros e vocabulário, variantes aceitas, amostras e medições. Nesta versão: 7.939 versículos, 137.741 palavras, nenhum versículo excluído por alinhamento e teto de 7.939 versículos (100%) com o repertório completo aprendido. A comparação de formas ignora caixa e acentos, mas mantém os lemas exatos e registra a variante pontual de Moisés. Duas correções ortográficas na exibição e a pesquisa das divergências estão em `docs/reading-orthography.md`. Não se eliminam segundos acentos corretos antes de enclíticas. Não há dependências lexicais externas após a ampliação. Nomes próprios classificados por ocorrência são dispensados; numerais seguem o aprendizado. Isso mede vocabulário, não compreensão. Colchetes editoriais são preservados na exibição.
 
-Para regenerar o repertório, execute `python scripts/vocabulary-build.py` e `python scripts/vocabulary-validate.py`, usando o cache MACULA fixado em `tmp/`. As glosas ampliadas e as correções delimitadas estão versionadas em `scripts/vocabulary-glosses-full.json` e `scripts/vocabulary-expansion-overrides.json`; a procedência inglesa está em `scripts/vocabulary-expansion-sources.json`. A geração normal é local. `vocabulary-expand.py --translate` é uma preparação opcional das glosas, exige rede e os arquivos Dodson fixados em `tmp/vocabulary-expansion`, e não faz parte do build publicado.
+Para regenerar o repertório, execute `python scripts/greek/vocabulary-build.py` e `python scripts/greek/vocabulary-validate.py`, usando o cache MACULA fixado em `tmp/`. As glosas ampliadas e as correções delimitadas estão versionadas em `scripts/greek/vocabulary-glosses-full.json` e `scripts/greek/vocabulary-expansion-overrides.json`; a procedência inglesa está em `scripts/greek/vocabulary-expansion-sources.json`. A geração normal é local. `vocabulary-expand.py --translate` é uma preparação opcional das glosas, exige rede e os arquivos Dodson fixados em `tmp/vocabulary-expansion`, e não faz parte do build publicado.
 
 Os dados SBLGNT e MACULA mantêm CC BY 4.0 e atribuições em `THIRD_PARTY_NOTICES.md`, independentemente das restrições do código da aplicação. A geração mantém a forma SBLGNT; não importa glossas nem domínios MARBLE. Para verificar: `npm run check` (inclui testes de dados reais, filtros reativos e integridade do artefato).

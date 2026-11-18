@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, input} from '@angular/core';
-import {Area} from '../models';
+import {Area} from '../content/models';
 
 @Component({
   selector: 'koine-artwork',

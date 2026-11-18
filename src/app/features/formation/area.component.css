@@ -1,0 +1,181 @@
+@reference "../../../styles.css";
+
+/* Toolbar: classes semânticas no HTML, utilidades Tailwind reunidas aqui. */
+
+.study-layout, .study-panel {
+  min-width: 0;
+}
+
+.study-rail-link {
+  @apply tw:relative tw:flex tw:items-center tw:justify-center tw:size-12 tw:text-content tw:no-underline tw:border-0 tw:bg-transparent tw:rounded-lg;
+
+  transition: color 150ms ease;
+}
+
+.study-rail-icon {
+  @apply tw:flex tw:shrink-0 tw:items-center tw:justify-center tw:box-border tw:size-11 tw:border-2 tw:border-solid tw:border-transparent tw:rounded-full;
+
+  transition: color 150ms ease, border-color 150ms ease, transform 100ms ease;
+}
+
+.study-rail-link[aria-current=page], .study-rail-link:focus-visible {
+  color: var(--purple);
+}
+
+.study-rail-link[aria-current=page] .study-rail-icon, .study-rail-link:focus-visible .study-rail-icon {
+  border-color: currentColor;
+}
+
+.study-rail-link:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 4px;
+}
+
+.study-rail-link:active .study-rail-icon {
+  transform: scale(.95);
+}
+
+.study-rail-label {
+  @apply tw:absolute tw:px-2 tw:py-1 tw:rounded tw:bg-content tw:text-canvas tw:text-xs tw:font-semibold tw:leading-normal tw:whitespace-nowrap tw:opacity-0 tw:invisible tw:pointer-events-none;
+
+  right: calc(100% + 12px);
+  transition: opacity 150ms ease, visibility 150ms ease;
+}
+
+.study-rail-link:focus-visible .study-rail-label {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (hover:hover) {
+  .study-rail-link:hover:not([aria-current=page]):not(:focus-visible) {
+    color: var(--blue);
+  }
+
+  .study-rail-link:hover .study-rail-icon {
+    border-color: currentColor;
+  }
+
+  .study-rail-link:hover .study-rail-label {
+    opacity: 1;
+    visibility: visible;
+  }
+
+}
+
+.study-rail {
+  position: fixed;
+  top: 50%;
+  right: calc((100% - var(--site-frame-width))/2 - 100px);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 0;
+  z-index: 20;
+}
+
+/* Touch screens keep names visible; navigation never depends on hovering. */
+
+@media (hover:none) and (min-width:701px) {
+  .study-rail {
+    width: 72px;
+    right: calc((100% - var(--site-frame-width))/2 - 124px);
+  }
+
+  .study-rail-link {
+    width: 100%;
+    height: auto;
+    min-height: 64px;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 0;
+  }
+
+  .study-rail-label {
+    position: static;
+    background: transparent;
+    color: inherit;
+    font-size: 11px;
+    padding: 0;
+    opacity: 1;
+    visibility: visible;
+  }
+
+}
+
+@media (min-width:701px) and (max-height:400px) {
+  .study-rail {
+    gap: 4px;
+  }
+
+  .study-rail-link {
+    min-height: 44px;
+    height: 44px;
+  }
+
+}
+
+@media (max-width:700px) {
+  .study-layout {
+    display: contents;
+  }
+
+  .study-panel {
+    width: 100%;
+  }
+
+  .study-rail {
+    position: sticky;
+    top: 0;
+    right: auto;
+    transform: none;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    background: var(--paper);
+    padding: 8px 0 12px;
+    margin-bottom: 28px;
+    border-bottom: var(--ui-line-width) solid var(--line);
+  }
+
+  .study-rail-link {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    min-height: 62px;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 2px;
+  }
+
+  .study-rail-label {
+    position: static;
+    background: transparent;
+    color: inherit;
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 0;
+    opacity: 1;
+    visibility: visible;
+    white-space: normal;
+    text-align: center;
+  }
+
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .study-rail-link, .study-rail-icon, .study-rail-label {
+    transition: none;
+  }
+
+  .study-rail-link:active .study-rail-icon {
+    transform: none;
+  }
+
+}

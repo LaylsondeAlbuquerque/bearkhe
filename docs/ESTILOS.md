@@ -14,10 +14,10 @@
 | Flashcards, prática e resultados | `src/styles/study.css` |
 | Repertório, filtros, cartões e selo dos 300 | `src/styles/vocabulary.css` |
 | Progresso e cópia de segurança | `src/styles/progress.css` |
-| Toolbar lateral | `src/app/pages/area.component.css` |
-| Seletor de aprendizado | `src/app/words/word-learning-toggle.component.css` |
-| Ficha de flexões de uma palavra | `src/app/words/word-details.component.css` |
-| Leitura do Novo Testamento | `src/app/pages/nt-reading.component.css` |
+| Toolbar lateral | `src/app/features/formation/area.component.css` |
+| Seletor de aprendizado | `src/app/features/vocabulary/word-learning-toggle.component.css` |
+| Ficha de flexões de uma palavra | `src/app/features/vocabulary/word-details.component.css` |
+| Leitura do Novo Testamento | `src/app/features/bible-reading/nt-reading.component.css` |
 
 ## Cores e temas
 
