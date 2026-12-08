@@ -31,26 +31,28 @@ export class BookVocabularyService {
   readonly loading=signal(false);
   readonly error=signal('');
   private request?:Promise<void>;
+  options(): Pick<VocabularyBook,'id'|'name'>[] { return this.books(); }
   load():Promise<void>{
     if(this.books().length)return Promise.resolve();
-    return this.request??=this.fetchBooks();
+    return this.request??=this.loadBooks();
   }
-  private async fetchBooks(){
+  private async loadBooks(){
     this.loading.set(true);this.error.set('');
-    try{
-      const response=await fetch(new URL(greek.reading + '/vocabulary-books.json',document.baseURI),{cache:'no-cache'});
-      if(!response.ok)throw Error('Falha ao carregar os livros.');
-      const data=await response.json();
-      const valid=()=>new Set(this.content.vocabulary.entries.map(w=>w.id));
-      let books:VocabularyBook[];
-      try{books=validateBookVocabulary(data,valid());}
-      catch(error){
-        if(!(error instanceof VocabularyMismatchError))throw error;
-        await this.content.refreshVocabulary();books=validateBookVocabulary(data,valid());
-      }
-      this.books.set(books);
-    }catch{this.error.set('Não foi possível carregar o vocabulário por livro. Confira a conexão e tente novamente.');}
+    try{this.books.set(await this.fetchBooks());}
+    catch{this.error.set('Não foi possível carregar o vocabulário por livro. Confira a conexão e tente novamente.');}
     finally{this.loading.set(false);this.request=undefined;}
+  }
+  protected async fetchBooks(): Promise<VocabularyBook[]> {
+    const response=await fetch(new URL(greek.reading + '/vocabulary-books.json',document.baseURI),{cache:'no-cache'});
+    if(!response.ok)throw Error('Falha ao carregar os livros.');
+    const data=await response.json();
+    const valid=()=>new Set(this.content.vocabulary.entries.map(w=>w.id));
+    try{return validateBookVocabulary(data,valid());}
+    catch(error){
+      if(!(error instanceof VocabularyMismatchError))throw error;
+      await this.content.refreshVocabulary();
+      return validateBookVocabulary(data,valid());
+    }
   }
   words(bookId:string,order:BookWordOrder):Word[]{
     const book=this.books().find(b=>b.id===bookId);

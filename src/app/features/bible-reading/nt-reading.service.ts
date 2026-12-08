@@ -5,7 +5,9 @@ import {VocabularyMismatchError} from '../../content/content.service';
 export interface VerseIndex {chapter:number; verse:number; tokens:number; requires:string[]; external:string[]; aligned:boolean}
 export interface ReadingBook {id:string; name:string; verses:VerseIndex[]}
 export interface ReadingIndex {version:number; meta:{edition:string; totals:Record<string,number>}; books:ReadingBook[]}
-export interface VerseText {chapter:number; verse:number; text:string}
+import type {Token} from '../../languages/hebrew/hebrew-data';
+
+export interface VerseText {chapter:number; verse:number; text:string; surfaceTokens?:Token[]; lemmaIds?:(string|null)[]; morphologyIds?:(number|null)[]; morphology?:string[][]}
 export function eligible(verse:VerseIndex, learned:ReadonlySet<string>, valid:ReadonlySet<string>):boolean {
   return verse.tokens>0 && verse.aligned && !verse.external.length && verse.requires.every(id=>valid.has(id)&&learned.has(id));
 }
@@ -28,10 +30,10 @@ export function validateIndex(value:unknown, valid:ReadonlySet<string>):ReadingI
   return data;
 }
 export function validateBook(value:unknown, book:ReadingBook):VerseText[]{
-  const data=value as {version:number; id:string; verses:VerseText[]};
+  const data=value as {version:number; id:string; verses:VerseText[]; morphology?:string[][]};
   if(data?.version!==1||data.id!==book.id||!Array.isArray(data.verses)||data.verses.length!==book.verses.length) throw Error('Texto do livro incompatível com o índice.');
   data.verses.forEach((v,i)=>{const ref=book.verses[i];if(v.chapter!==ref.chapter||v.verse!==ref.verse||typeof v.text!=='string'||!v.text.trim()) throw Error('Versículo inválido no livro.');});
-  return data.verses;
+  return data.morphology ? data.verses.map(verse=>({...verse,morphology:data.morphology})) : data.verses;
 }
 @Injectable({providedIn:'root'})
 export class NtReadingService {

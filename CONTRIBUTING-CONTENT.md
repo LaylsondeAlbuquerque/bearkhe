@@ -53,7 +53,7 @@ As referências de aprofundamentos aceitam `{ "title": "Título da fonte", "url"
 
 ## Verificar e publicar
 
-Depois de alterar os dados, execute `npm run check`. Os assets públicos são declarados em `angular.json`. O workflow de Pages compila a aplicação e publica apenas `dist/koine/browser`; os PDFs e a pasta privada `tmp/` não participam do build.
+Depois de alterar os dados, execute `npm run check`. Os assets públicos são declarados em `angular.json`. O workflow de Pages compila a aplicação e publica apenas `dist/bearkhe/browser`; os PDFs e a pasta privada `tmp/` não participam do build.
 
 
 ## Semântica e aplicações exegéticas

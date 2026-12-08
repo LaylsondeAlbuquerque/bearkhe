@@ -29,11 +29,12 @@ export class StudyLandingComponent {
   readonly topAmount = signal(300);
   readonly bookId = signal('MAT');
   readonly bookOrder = signal<BookWordOrder>('frequency');
-  readonly bookStats = computed(() => this.bookVocabulary.books().map(book=>{
+  readonly bookChoices = computed(() => this.content.hebrew ? this.bookVocabulary.options() : this.bookVocabulary.books());
+  readonly bookStats = computed(() => new Map(this.bookVocabulary.books().map(book=>{
     const learned=book.words.filter(word=>this.progress.wordLearned(word.id)).length;
-    return {...book,total:book.words.length,learned,remaining:book.words.length-learned};
-  }));
-  readonly selectedBook = computed(()=>this.bookStats().find(book=>book.id===this.bookId()));
+    return [book.id,{...book,total:book.words.length,learned,remaining:book.words.length-learned}] as const;
+  })));
+  readonly selectedBook = computed(()=>this.bookStats().get(this.bookId()));
   readonly wordState = signal('all');
   readonly lessonId = signal('');
   readonly flash = computed(() => this.mode() === 'flashcards');
@@ -43,7 +44,7 @@ export class StudyLandingComponent {
   readonly title = computed(() => this.flash() ? 'Flashcards' : this.vocabulary() ? 'Prática de vocabulário' : this.area() === 'morphology' ? 'Prática de morfologia' : this.area() === 'semantics' ? 'Prática de semântica' : 'Prática de sintaxe');
   readonly description = computed(() => this.flash()
     ? 'Um conceito por cartão. Selecione a resposta para revelar o verso com a explicação; depois avance no seu ritmo.'
-    : this.vocabulary() ? 'Associe palavras a seus sentidos e reconheça o vocábulo grego a partir do português. Cada desafio recebe uma explicação.'
+    : this.vocabulary() ? 'Associe palavras a seus sentidos e reconheça o vocábulo a partir do português. Cada desafio recebe uma explicação.'
     : this.area() === 'morphology' ? 'Identifique as características gramaticais das palavras, como caso, gênero e número. Selecione as respostas para fazer a análise morfológica.'
     : this.area() === 'semantics' ? 'Compare hipóteses com os dados da passagem, relacione conceitos e avalie argumentos exegéticos. Cada resposta mostra qual evidência sustenta a análise.'
     : 'Identifique funções, relacione conceitos e organize traduções didáticas. O contexto e a explicação acompanham cada resposta.');
@@ -53,7 +54,9 @@ export class StudyLandingComponent {
     {title: this.vocabulary() ? 'Acompanhe sua aprendizagem' : 'Conecte teoria e prática', text: this.vocabulary() ? 'Acertos em três dias diferentes registram a aprendizagem automaticamente. Você também pode marcar a palavra como já aprendida ou para revisar.' : 'Reveja a aula quando precisar. O percurso permanece aberto para você retornar.'}
   ]);
   constructor(){
-    effect(()=>{if(this.vocabulary())void this.bookVocabulary.load();});
+    effect(() => {
+      if (this.vocabulary() && (!this.content.hebrew || this.filter()==='book')) void this.bookVocabulary.load();
+    });
     effect(() => {
       const area = this.area(), mode = this.mode();
       untracked(() => {

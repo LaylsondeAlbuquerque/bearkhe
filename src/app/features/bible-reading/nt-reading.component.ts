@@ -1,25 +1,36 @@
 import {ChangeDetectionStrategy,Component,computed,effect,inject,signal} from '@angular/core';
-import {RouterLink} from '@angular/router';
+import {LexicalVerseComponent} from './lexical-verse.component';
+import {HebrewReadingComponent} from './hebrew-reading.component';
+import {ActivatedRoute,Router,RouterLink} from '@angular/router';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ContentService,VocabularyMismatchError} from '../../content/content.service';
 import {ProgressService} from '../progress/progress.service';
 import {eligible,NtReadingService,ReadingIndex,VerseText} from './nt-reading.service';
 
-@Component({selector:'koine-nt-reading',standalone:true,imports:[RouterLink],changeDetection:ChangeDetectionStrategy.OnPush,templateUrl:'./nt-reading.component.html',styleUrl:'./nt-reading.component.css'})
+@Component({selector:'koine-nt-reading',standalone:true,imports:[RouterLink,HebrewReadingComponent,LexicalVerseComponent],changeDetection:ChangeDetectionStrategy.OnPush,templateUrl:'./nt-reading.component.html',styleUrl:'./nt-reading.component.css'})
 export class NtReadingComponent {
   private readonly source=inject(NtReadingService);
   readonly content=inject(ContentService);
   readonly progress=inject(ProgressService);
+  private readonly route=inject(ActivatedRoute,{optional:true});
+  private readonly router=inject(Router,{optional:true});
+  readonly fullChapter=signal(false);
+  openChapter(book='Gen',chapter=1,verse?:number){
+    void this.router?.navigate([], {relativeTo:this.route,queryParams:{book,chapter,verse}});
+  }
+  closeChapter(){void this.router?.navigate([], {relativeTo:this.route,queryParams:{}});}
   readonly index=signal<ReadingIndex|null>(null);
   readonly error=signal('');readonly loading=signal(true);
   readonly bookId=signal('');readonly chapter=signal(0);readonly page=signal(0);
   readonly text=signal(new Map<string,VerseText>());readonly textError=signal('');readonly textLoading=signal(false);
   readonly font=signal(28);readonly pageSize=30;
   private request=0;
-  private readonly fontKey='koine-reading-font-v1';
+  private readonly fontKey=this.content.hebrew?'hebrew-reading-font-v1':'koine-reading-font-v1';
   readonly available=computed(()=>{
     this.progress.state();
     const valid=new Set(this.content.vocabulary.entries.map(w=>w.id));
     const learned=new Set([...valid].filter(id=>this.progress.wordLearned(id)));
+    if(this.content.hebrew && !learned.size)return [];
     return (this.index()?.books||[]).map(book=>({...book,eligible:book.verses.filter(v=>eligible(v,learned,valid))})).filter(b=>b.eligible.length);
   });
   readonly chapters=computed(()=>[...new Set(this.available().find(b=>b.id===this.bookId())?.eligible.map(v=>v.chapter)||[])]);
@@ -45,9 +56,22 @@ export class NtReadingComponent {
         this.text.set(new Map(books.flatMap(b=>b.verses.map(v=>[`${b.id}:${v.chapter}:${v.verse}`,v] as const))));this.textLoading.set(false);
       }).catch(()=>{if(token===this.request){this.textError.set('Não foi possível abrir o texto. Confira a conexão e tente novamente.');this.textLoading.set(false);}});
     });
-    void this.load();
+    if(this.content.hebrew && this.route){
+      this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+        this.fullChapter.set(!!params.get('book'));
+        if(!this.fullChapter() && !this.index() && !this.error()) void this.load();
+      });
+    } else {
+      void this.load();
+    }
   }
-  async load(){
+  private indexRequest?: Promise<void>;
+
+  load(): Promise<void> {
+    return this.indexRequest ??= this.fetchIndex();
+  }
+
+  private async fetchIndex(){
     this.error.set('');this.loading.set(true);
     const valid=()=>new Set(this.content.vocabulary.entries.map(w=>w.id));
     try{
@@ -63,7 +87,7 @@ export class NtReadingComponent {
       this.error.set(error instanceof VocabularyMismatchError
         ?'O conteúdo do site foi atualizado. Recarregue a página para abrir a leitura; seu progresso será preservado.'
         :'Não foi possível carregar o índice da leitura. Confira sua conexão ou tente novamente.');
-    }finally{this.loading.set(false);}
+    }finally{this.indexRequest=undefined;this.loading.set(false);}
   }
   selectBook(value:string){this.bookId.set(value);this.chapter.set(0);this.page.set(0);}
   selectChapter(value:string){this.chapter.set(Number(value));this.page.set(0);}

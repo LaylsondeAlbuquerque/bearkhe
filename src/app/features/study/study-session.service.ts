@@ -157,7 +157,7 @@ export class StudySessionService {
           } else {
             questions.push(this.prepare({
               id: `match-${group.map(word => word.id).join('-')}`, kind: 'match',
-              prompt: 'Relacione cada palavra grega ao seu sentido em português.',
+              prompt: 'Relacione cada palavra ao seu sentido em português.',
               pairs: group.map(word => ({left: word.lemma, right: word.meaning})),
               wordIds: group.map(word => word.id),
               explanation: group.map(word => `${word.lemma}: ${word.meaning}`).join(' · '), label: 'Vocabulário'
@@ -213,7 +213,7 @@ export class StudySessionService {
   exit(): void {
     const previous = this.session();
     this.clear();
-    if (previous) void this.router.navigate(['/grego', previous.area, previous.mode]);
+    if (previous) void this.router.navigate([this.content.root, previous.area, previous.mode]);
   }
 
   returnToLesson(): void {

@@ -1,6 +1,6 @@
 <div class="study-landing">
   <section class="study-start">
-    <div class="study-glyph" lang="grc">{{ vocabulary() ? 'λέξις' : area() === 'morphology' ? 'λύω' : area() === 'semantics' ? 'σῆμα' : 'σύν' }}</div>
+    <div class="study-glyph" [attr.lang]="content.lang">{{ content.hebrew ? 'מִלָּה' : vocabulary() ? 'λέξις' : area() === 'morphology' ? 'λύω' : area() === 'semantics' ? 'σῆμα' : 'σύν' }}</div>
     <span class="eyebrow">@if (!vocabulary()) {{{ levels[progress.level(area())] }} · }{{ flash() ? 'Reconhecer e recordar' : 'Aplicar o que você aprendeu' }}</span>
     <h2 class="study-heading">{{ title() }}</h2>
     <p>{{ description() }}</p>
@@ -8,18 +8,18 @@
       <label class="field">Tamanho da sessão<select id="session-size" [value]="size()" (change)="size.set(+$any($event.target).value)"><option value="5">5 {{ flash() ? 'cartões' : 'exercícios' }}</option><option value="10">10 {{ flash() ? 'cartões' : 'exercícios' }}</option><option value="20">20 {{ flash() ? 'cartões' : 'exercícios' }}</option>@if(flash()){<option value="30">30 cartões</option><option value="40">40 cartões</option><option value="0">Todos os cartões do filtro</option>}</select></label>
       @if (vocabulary()) {
         <label class="field">Vocabulário<select id="session-filter" [value]="filter()" (change)="filter.set(value($event))">
-          <option value="all">Todo o Novo Testamento</option><option value="book">Vocabulário de um livro</option><option value="frequent">Mais frequentes</option>
+          <option value="all">{{content.hebrew?"Toda a Bíblia Hebraica":"Todo o Novo Testamento"}}</option><option value="book">Vocabulário de um livro</option><option value="frequent">Mais frequentes</option>
         </select></label>
         <label class="field">Estado de aprendizado<select id="session-state" [value]="wordState()" (change)="wordState.set(value($event))">
           <option value="all">Todas</option><option value="unlearned">Ainda não aprendidas</option><option value="mastered">Já aprendidas</option><option value="marked">Marcadas para revisar</option><option value="due">Revisões de hoje</option><option value="new">Ainda não praticadas</option>
         </select></label>
         @if(filter()==='frequent'){
-          <label class="field">Faixa de frequência<select id="session-frequency" [value]="topAmount()" (change)="topAmount.set(+$any($event.target).value)">@for(amount of frequencyGroups;track amount){<option [value]="amount">{{amount}} mais frequentes no NT</option>}</select></label>
+          <label class="field">Faixa de frequência<select id="session-frequency" [value]="topAmount()" (change)="topAmount.set(+$any($event.target).value)">@for(amount of frequencyGroups;track amount){<option [value]="amount">{{amount}} mais frequentes {{content.hebrew?"no WLC":"no NT"}}</option>}</select></label>
         }
         @if(filter()==='all'||filter()==='book'){
-          <label class="field">Livro do Novo Testamento<select id="session-book" [value]="filter()==='book'?bookId():''" (change)="selectBook($event)" [disabled]="bookVocabulary.loading()||!!bookVocabulary.error()"><option value="">Todos os livros</option>@for(book of bookStats();track book.id){<option [value]="book.id" [selected]="filter()==='book'&&bookId()===book.id">{{book.name}} · faltam {{book.remaining}} de {{book.total}}</option>}</select></label>
-          @if(bookVocabulary.loading()){<p role="status">Carregando vocabulário dos livros…</p>}
-          @else if(bookVocabulary.error()){<div role="alert"><p>{{bookVocabulary.error()}}</p><button class="button button-outline" (click)="bookVocabulary.load()">Tentar novamente</button></div>}
+          <label class="field">{{content.hebrew?"Livro da Bíblia Hebraica":"Livro do Novo Testamento"}}<select id="session-book" [value]="filter()==='book'?bookId():''" (change)="selectBook($event)" [disabled]="!content.hebrew && (bookVocabulary.loading()||!!bookVocabulary.error())"><option value="">Todos os livros</option>@for(book of bookChoices();track book.id){<option [value]="book.id" [selected]="filter()==='book'&&bookId()===book.id">{{book.name}}@if(bookStats().get(book.id); as stats){ · faltam {{stats.remaining}} de {{stats.total}}}</option>}</select></label>
+          @if((!content.hebrew || filter()==='book') && bookVocabulary.loading()){<p role="status">Carregando vocabulário dos livros…</p>}
+          @else if((!content.hebrew || filter()==='book') && bookVocabulary.error()){<div role="alert"><p>{{bookVocabulary.error()}}</p><button class="button button-outline" (click)="bookVocabulary.load()">Tentar novamente</button></div>}
           @if(filter()==='book'&&selectedBook()){
             <label class="field">Ordem dos vocábulos<select id="session-book-order" [value]="bookOrder()" (change)="bookOrder.set($any(value($event)))"><option value="frequency">Mais frequentes neste livro</option><option value="appearance">Primeira aparição no livro</option></select></label>
           }

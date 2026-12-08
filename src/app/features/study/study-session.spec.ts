@@ -51,7 +51,7 @@ describe('Angular study sessions', () => {
       frequency: 100 - index, level: index % 4, core300: index < 8
     }));
     const catalog = createCatalog(lessons, [], words);
-    content = {lessons, articles: [], vocabulary: {meta: {}, entries: words}, catalog, lessonsFor: (area: Area, level: number) => catalog.lessonsFor(area, level)};
+    content = {root:"/grego",lessons, articles: [], vocabulary: {meta: {}, entries: words}, catalog, lessonsFor: (area: Area, level: number) => catalog.lessonsFor(area, level)};
     navigate = vi.fn().mockResolvedValue(true);
     TestBed.configureTestingModule({providers: [StudySessionService,
       {provide: ContentService, useValue: content}, {provide: ProgressService, useValue: progress},

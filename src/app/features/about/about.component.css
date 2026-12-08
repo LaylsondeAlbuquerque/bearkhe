@@ -1,0 +1,11 @@
+:host{display:block}
+.project{max-width:var(--content-width);margin:auto;padding:clamp(1.5rem,2.78vw,2.5rem) 0 3rem}
+.project h3{font:400 var(--type-subhead)/1.4 var(--display);margin:1.25rem 0 .4rem}
+.project details{border-bottom:1px solid var(--line);padding-block:.625rem}
+.project details:first-child{padding-top:0}
+.project summary{color:var(--ink);font:400 var(--type-section)/1.5 var(--display);cursor:pointer}
+.project summary:hover,.project details[open] summary{color:var(--green)}
+.project p,.project li,.project aside{font:400 clamp(1rem,1.67vw,1.5rem)/1.5 var(--sans);margin-block:.625rem;color:var(--ink)}
+.project ul{list-style:disc;padding-inline-start:1.4rem}
+.project a,.project button{color:var(--purple);text-decoration:underline;text-underline-offset:3px}
+.project aside{border-inline-start:2px solid var(--blue);padding-inline-start:1rem}

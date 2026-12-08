@@ -7,32 +7,57 @@ export class VocabularyMismatchError extends Error {
   constructor(){super('O índice e o repertório pertencem a versões diferentes.');this.name='VocabularyMismatchError';}
 }
 
+interface Vocabulary {
+  meta: {
+    frequency?: {tokens?: number};
+    core300?: {coveragePercent?: number};
+    bibliographicAudit?: {publicNote?: string};
+    methodology?: string | string[];
+  };
+  entries: Word[];
+}
+
 @Injectable({providedIn:'root'})
 export class ContentService {
+  readonly hebrew:boolean=false;
+  get formationName(){return this.hebrew?'Bereshit':'Enarkhe';}
+  get root(){return this.hebrew?"/hebraico":"/grego";}
+  get lang(){return this.hebrew?"he":"grc";}
   readonly ready=signal(false);
   readonly error=signal('');
+  readonly vocabularyOverview=signal<readonly string[] | null>(null);
   lessons:Lesson[]=[];
   articles:Article[]=[];
-  vocabulary:{meta:any;entries:Word[]}={meta:{},entries:[]};
+  vocabulary: Vocabulary = {meta: {}, entries: []};
   catalog:Catalog=createCatalog([],[],[]);
   private loading?:Promise<void>;
   private vocabularyRefresh?:Promise<void>;
   load():Promise<void> {
-    return this.loading??=this.fetchContent();
+    if (this.ready()) return Promise.resolve();
+    return this.loading ??= this.loadContent();
   }
-  private async fetchContent():Promise<void> {
+  private async loadContent(): Promise<void> {
+    this.error.set('');
     try {
-      const [lessons, articles, words] = await Promise.all([
-        Promise.all(greek.lessons.map(path => this.readJson<Lesson[]>(path))),
-        Promise.all(greek.articles.map(path => this.readJson<Article[]>(path))),
-        this.readJson<{meta:any; entries:Word[]}>(greek.vocabulary)
-      ]);
-      this.lessons = lessons.flat();
-      this.articles = articles.flat();
-      this.vocabulary = words;
-      this.catalog=createCatalog(this.lessons,this.articles,this.vocabulary.entries);
+      await this.fetchContent();
       this.ready.set(true);
-    }catch(error){this.error.set(error instanceof Error?error.message:'Não foi possível carregar o conteúdo.');}
+    } catch (error) {
+      this.error.set(error instanceof Error ? error.message : 'Não foi possível carregar o conteúdo.');
+    } finally {
+      this.loading = undefined;
+    }
+  }
+  loadVocabularyOverview(): Promise<void> { return this.load(); }
+  protected async fetchContent(): Promise<void> {
+    const [lessons, articles, words] = await Promise.all([
+      Promise.all(greek.lessons.map(path => this.readJson<Lesson[]>(path))),
+      Promise.all(greek.articles.map(path => this.readJson<Article[]>(path))),
+      this.readJson<Vocabulary>(greek.vocabulary)
+    ]);
+    this.lessons = lessons.flat();
+    this.articles = articles.flat();
+    this.vocabulary = words;
+    this.catalog = createCatalog(this.lessons, this.articles, this.vocabulary.entries);
   }
   private async readJson<T>(path:string):Promise<T> {
     const response = await fetch(new URL(path,document.baseURI),{cache:'no-cache'});

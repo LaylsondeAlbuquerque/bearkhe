@@ -7,7 +7,37 @@ import {Area} from '../content/models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host{display:contents}'],
   template: `
-    <svg viewBox="0 0 360 158" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" [attr.data-area]="area()">
+    <svg viewBox="0 0 360 158" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" [attr.data-area]="area()" [attr.data-art]="hebrew()?'hebrew':null">
+      @if (hebrew()) {
+        @if (area() === 'syntax') {
+          <g stroke="var(--art-accent)">
+            <path d="M48 32h264M48 118h264"/>
+            <path d="M68 88h66m13 0h56m13 0h76" stroke-width="2"/>
+            <path d="M100 88v12h154V88"/>
+            <circle cx="100" cy="100" r="2" fill="var(--art-accent)"/>
+            <circle cx="254" cy="100" r="2" fill="var(--art-accent)"/>
+          </g>
+          <text x="180" y="72" text-anchor="middle" direction="rtl" lang="he"
+            fill="var(--art-ink)" font-family="Georgia,serif" font-size="28">בְּרֵאשִׁית בָּרָא אֱלֹהִים</text>
+          <text x="180" y="137" text-anchor="middle" fill="var(--art-muted)"
+            font-family="BeVietnam,Arial,sans-serif" font-size="10">GÊNESIS 1:1</text>
+        } @else {
+          <g stroke="var(--art-accent)">
+            <rect x="47" y="29" width="266" height="102"/>
+            <path d="M47 91h266M166 29v62M35 44V17h29m261 99v27h-29"/>
+            <path d="M177 50h11m-11 12h11m-11 12h11"/>
+          </g>
+          <text x="107" y="70" text-anchor="middle" direction="rtl" lang="he"
+            fill="var(--art-ink)" font-family="Georgia,serif" font-size="36">דָּבָר</text>
+          <g fill="var(--art-ink)" font-family="BeVietnam,Arial,sans-serif" font-size="11">
+            <text x="196" y="53">palavra</text>
+            <text x="196" y="65">fala</text>
+            <text x="196" y="77">assunto</text>
+          </g>
+          <text x="180" y="115" text-anchor="middle" fill="var(--art-muted)"
+            font-family="BeVietnam,Arial,sans-serif" font-size="10">STRONG H1697</text>
+        }
+      } @else {
       @switch (area()) {
         @case ('morphology') {
           <path d="M32 113h296M32 45h296" stroke="var(--art-accent)"/>
@@ -45,9 +75,11 @@ import {Area} from '../content/models';
           <path d="M35 44V17h29m261 99v27h-29" stroke="var(--art-accent)"/>
         }
       }
+      }
     </svg>
   `
 })
 export class ArtworkComponent {
   readonly area = input.required<Area>();
+  readonly hebrew = input(false);
 }

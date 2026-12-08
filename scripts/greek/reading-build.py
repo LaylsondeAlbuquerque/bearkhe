@@ -77,17 +77,9 @@ def clean(text):
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def generate(text_dir, tsv, vocab_path, out, audit):
-    started = time.perf_counter()
-    vocab = json.loads(vocab_path.read_text(encoding='utf-8'))
-    if digest(tsv) != PIN or vocab['meta']['frequency']['sourceSha256'] != PIN:
-        raise ValueError('MACULA checksum differs from the reviewed vocabulary source.')
-    words = vocab['entries']
-    lookup = {nfc(w['lemma']): w['id'] for w in words}
-    if len(lookup) != len(words) or len({w['id'] for w in words}) != len(words):
-        raise ValueError('Duplicate vocabulary lemma or ID.')
-    corrections = {(nfc(c['from']), nfc(f).casefold()): nfc(c['to'])
-                   for c in vocab['meta']['frequency']['corrections'] for f in c['forms']}
+def read_corpus(tsv):
+    if digest(tsv) != PIN:
+        raise ValueError('MACULA checksum differs from the reviewed source.')
     corpus = collections.defaultdict(list)
     xmlids = set()
     with tsv.open(encoding='utf-8-sig', newline='') as stream:
@@ -98,6 +90,50 @@ def generate(text_dir, tsv, vocab_path, out, audit):
             xmlids.add(row['xml:id'])
             book, chapter, verse, position = match.groups()
             corpus[(book, int(chapter), int(verse))].append((int(position), row))
+    return corpus
+
+
+def resolve_lemma(row, corrections):
+    lemma = nfc(row['lemma'])
+    return corrections.get((lemma, nfc(row['text']).casefold()), lemma)
+
+
+MORPHOLOGY_FIELDS = ('class', 'person', 'number', 'gender', 'case', 'tense', 'voice', 'mood', 'degree')
+
+
+def position_morphology(text, rows, book_analyses):
+    positions = []
+    analyses = iter(rows)
+    for token in text.split():
+        if core(token):
+            _, row = next(analyses)
+            key = tuple(row[field] for field in (*MORPHOLOGY_FIELDS, 'type'))
+            positions.append(book_analyses.setdefault(key, len(book_analyses)))
+        else:
+            positions.append(None)
+    return positions
+
+
+def position_lemmas(text, rows, lookup, corrections):
+    tokens = text.split()
+    if sum(bool(core(token)) for token in tokens) != len(rows):
+        raise ValueError('The number of lemma IDs differs from the display token count.')
+    ids = iter(lookup.get(resolve_lemma(row, corrections)) for _, row in rows)
+    return [next(ids) if core(token) else None for token in tokens]
+
+
+def generate(text_dir, tsv, vocab_path, out, audit):
+    started = time.perf_counter()
+    vocab = json.loads(vocab_path.read_text(encoding='utf-8'))
+    if vocab['meta']['frequency']['sourceSha256'] != PIN:
+        raise ValueError('MACULA checksum differs from the reviewed vocabulary source.')
+    words = vocab['entries']
+    lookup = {nfc(w['lemma']): w['id'] for w in words}
+    if len(lookup) != len(words) or len({w['id'] for w in words}) != len(words):
+        raise ValueError('Duplicate vocabulary lemma or ID.')
+    corrections = {(nfc(c['from']), nfc(f).casefold()): nfc(c['to'])
+                   for c in vocab['meta']['frequency']['corrections'] for f in c['forms']}
+    corpus = read_corpus(tsv)
     out.mkdir(parents=True, exist_ok=True)
     audit.mkdir(parents=True, exist_ok=True)
     index = {'version': 1, 'meta': {'edition': 'SBLGNT', 'license': 'CC BY 4.0',
@@ -112,6 +148,7 @@ def generate(text_dir, tsv, vocab_path, out, audit):
         path = text_dir / (filename + '.txt')
         input_hashes[path.name] = digest(path)
         verses, texts = [], []
+        book_analyses = {}
         book_counts, first_seen, token_position = collections.Counter(), {}, 0
         previous = (0, 0)
         for line in path.read_text(encoding='utf-8-sig').splitlines()[1:]:
@@ -139,7 +176,7 @@ def generate(text_dir, tsv, vocab_path, out, audit):
             deps, unknown, proper = set(), set(), 0
             for _, row in rows:
                 token_position += 1
-                lemma = corrections.get((nfc(row['lemma']), nfc(row['text']).casefold()), nfc(row['lemma']))
+                lemma = resolve_lemma(row, corrections)
                 if lemma in lookup:
                     word_id = lookup[lemma]
                     book_counts[word_id] += 1
@@ -155,7 +192,11 @@ def generate(text_dir, tsv, vocab_path, out, audit):
             reason = 'alignment' if not aligned else 'vocabulary' if unknown else ''
             verses.append({'chapter': chapter, 'verse': verse, 'tokens': len(forms), 'requires': sorted(deps),
                            'external': sorted(unknown), 'aligned': aligned})
-            texts.append({'chapter': chapter, 'verse': verse, 'text': text})
+            display = {'chapter': chapter, 'verse': verse, 'text': text}
+            if aligned:
+                display['lemmaIds'] = position_lemmas(text, rows, lookup, corrections)
+                display['morphologyIds'] = position_morphology(text, rows, book_analyses)
+            texts.append(display)
             totals['verses'] += 1
             totals['tokens'] += len(forms)
             totals['aligned' if aligned else 'alignmentExcluded'] += 1
@@ -174,7 +215,7 @@ def generate(text_dir, tsv, vocab_path, out, audit):
         book_vocabulary.append({'id': code, 'name': name, 'words': [
             {'id': word_id, 'frequency': book_counts[word_id], 'first': first_seen[word_id]}
             for word_id in sorted(book_counts, key=first_seen.get)]})
-        (out / f'{code}.json').write_text(json.dumps({'version': 1, 'id': code, 'verses': texts}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        (out / f'{code}.json').write_text(json.dumps({'version': 1, 'id': code, 'morphology': list(book_analyses), 'verses': texts}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     if seen != set(corpus):
         raise ValueError('References differ between sources.')
     index['meta']['totals'] = dict(totals)

@@ -3,5 +3,5 @@ export const hebrew = {
   label: 'Hebraico',
   lang: 'hbo',
   dir: 'rtl',
-  available: false
+  available: true
 } as const;

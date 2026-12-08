@@ -2,6 +2,19 @@
    O tema escuro só redefine o que muda; os demais valores são herdados. */
 
 :root {
+  --header-height: clamp(3.5rem,min(9.375vw,13.2svh),8.4375rem);
+  --header-target: 44px;
+  --header-icon: calc(var(--type-nav) * .74);
+  --header-gap: clamp(.75rem,2vw,2rem);
+  --portal-edge: clamp(.5rem,5.625vw,5.0625rem);
+  --rule-overhang: clamp(.5rem,calc(10vw - 3rem),5rem);
+  --rule-width: min(79.875rem,calc(100% - 2 * var(--portal-edge)));
+  --header-frame: min(69.875rem,calc(100% - 2 * (var(--portal-edge) + var(--rule-overhang))));
+  --type-brand: clamp(1.5rem,2.23vw,2rem);
+  --type-nav: clamp(1rem,1.53vw,1.375rem);
+  --type-title: clamp(1.5rem,2vw,1.75rem);
+  --type-section: clamp(1.1875rem,1.67vw,1.5rem);
+  --type-subhead: clamp(1.0625rem,1.4vw,1.25rem);
   --site-gutter: clamp(136px,10vw,160px);
   --site-frame-width: min(1120px,calc(100vw - 2 * var(--site-gutter)));
 }
@@ -121,3 +134,5 @@ html[data-theme=dark] {
 [data-learning-state=learned] {
   --learning-color: var(--state-learned);
 }
+
+@media (max-width:640px){:root{--header-height:4rem}}

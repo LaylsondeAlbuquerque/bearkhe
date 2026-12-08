@@ -1,6 +1,7 @@
 import {TestBed} from '@angular/core/testing';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {ContentService} from './content.service';
+import {HebrewContent} from '../languages/hebrew/hebrew-adapters';
 import {AREA_KEYS,Article,Lesson,Word} from './models';
 
 describe('ContentService area integration',()=>{
@@ -29,6 +30,31 @@ describe('ContentService area integration',()=>{
   }
   expect(content.catalog.searchReadings('Aula semantics')[0].area).toBe('semantics');
   expect(content.catalog.articlesForLesson('semantics-lesson')[0].id).toBe('semantics-article');
+ });
+ it.each([ContentService, HebrewContent])('retries a failed content request and shares concurrent retries for %p', async Service => {
+  TestBed.configureTestingModule({providers:[Service]});
+  let online = false;
+  const fetcher = vi.fn(async (url: URL) => ({
+   ok: online,
+   json: async () => url.pathname.endsWith('/entries.json') || url.pathname.endsWith('/strong-pt.json')
+    ? {meta:{},entries:[]}
+    : url.pathname.endsWith('/frequencies.json') ? {entries:{},books:[]} : []
+  }));
+  vi.stubGlobal('fetch',fetcher);
+  const content = TestBed.inject(Service);
+  await content.load();
+  expect(content.ready()).toBe(false);
+  expect(content.error()).toBeTruthy();
+
+  online = true;
+  const retry = content.load();
+  expect(content.load()).toBe(retry);
+  await retry;
+  expect(content.ready()).toBe(true);
+  expect(content.error()).toBe('');
+  const requests = fetcher.mock.calls.length;
+  await content.load();
+  expect(fetcher).toHaveBeenCalledTimes(requests);
  });
  it('refreshes an outdated vocabulary once for concurrent readers without changing saved progress',async()=>{
   const content=TestBed.inject(ContentService);

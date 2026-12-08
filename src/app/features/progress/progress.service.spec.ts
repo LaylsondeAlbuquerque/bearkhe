@@ -32,6 +32,20 @@ describe('ProgressService compatibility',()=>{
   expect(progress.level('syntax')).toBe(2);expect(progress.state().lessons['m-alfabeto']).toBe(true);
   expect(JSON.parse(localStorage.getItem(key)!).levels.semantics).toBe(2);
  });
+ it('recovers progress saved under the old Pages path when opening Bearkhe',()=>{
+  vi.spyOn(document,'baseURI','get').mockReturnValue('https://laylsondealbuquerque.github.io/bearkhe/');
+  const stored=blankProgress();
+  stored.lessons['m-alfabeto']=true;
+  stored.levels.syntax=2;
+  const key='koine-study-v1:/koine-estudos/';
+  localStorage.setItem(key,JSON.stringify(stored));
+  const progress=TestBed.inject(ProgressService);
+  expect(progress.storageKey).toBe(key);
+  expect(progress.state().lessons['m-alfabeto']).toBe(true);
+  expect(progress.level('syntax')).toBe(2);
+  progress.setLevel('syntax',3);
+  expect(JSON.parse(localStorage.getItem(key)!).levels.syntax).toBe(3);
+ });
  it('keeps article and lesson reading markers independent and persists mutations',()=>{
   const progress=TestBed.inject(ProgressService);
   progress.toggleArticle('am-m-alfabeto');expect(progress.state().lessons['m-alfabeto']).toBeUndefined();
@@ -46,6 +60,27 @@ describe('ProgressService compatibility',()=>{
   expect(progress.level('semantics')).toBe(0);
   const saved=progress.state();await progress.importProgress({size:100,text:async()=>'{bad-json'} as File);
   expect(progress.state()).toBe(saved);expect(progress.state().lessons['s-aspect']).toBe(true);
+ });
+ it.each([false,true])('rejects cross-formation backups before confirmation (Hebrew = %s)', async hebrew => {
+  const content = TestBed.inject(ContentService);
+  Object.defineProperty(content, 'hebrew', {value:hebrew});
+  const progress = TestBed.inject(ProgressService);
+  progress.setLevel('syntax', 2);
+  const saved = localStorage.getItem(progress.storageKey);
+  const confirm = vi.spyOn(window,'confirm').mockReturnValue(true);
+  const legacy = blankProgress();
+  if (!hebrew) legacy.recentWords = ['H7225'];
+  const otherLanguage = {format:'bearkhe-progress-v1', language:hebrew?'grc':'he', progress:blankProgress()};
+  for (const backup of [legacy, otherLanguage]) {
+   await progress.importProgress({size:100,text:async()=>JSON.stringify(backup)} as File);
+   expect(confirm).not.toHaveBeenCalled();
+   expect(localStorage.getItem(progress.storageKey)).toBe(saved);
+   expect(progress.message()).toContain('outra formação');
+  }
+  const currentLanguage = {...otherLanguage, language:hebrew?'he':'grc'};
+  await progress.importProgress({size:100,text:async()=>JSON.stringify(currentLanguage)} as File);
+  expect(confirm).toHaveBeenCalledOnce();
+  expect(progress.level('syntax')).toBe(0);
  });
  it('preserves in-memory progress and exposes a notice when localStorage is unavailable',()=>{
   const progress=TestBed.inject(ProgressService);
@@ -114,13 +149,16 @@ describe('ProgressService compatibility',()=>{
    const reader=new FileReader();reader.onload=()=>resolve(reader.result as string);reader.onerror=()=>reject(reader.error);
    reader.readAsText(exported!);
   });
-  expect(validProgress(JSON.parse(serialized))).toBe(true);
+  const backup = JSON.parse(serialized);
+  expect(backup).toMatchObject({format:'bearkhe-progress-v1',language:'grc'});
+  expect(validProgress(backup.progress)).toBe(true);
+  expect(click.mock.instances[0]).toHaveProperty('download', expect.stringMatching(/^koine-progresso-/));
   vi.spyOn(window,'confirm').mockReturnValue(true);
   progress.setWordState('word-a',null);progress.setWordState('word-b',null);
   await progress.importProgress({size:serialized.length,text:async()=>serialized} as File);
   expect(progress.wordState('word-a')).toBe('learned');expect(progress.wordState('word-b')).toBe('review');
   expect(progress.state().vocab['word-a'].dates).toEqual([]);
-  const saved=progress.state(),invalid=JSON.parse(serialized);invalid.vocab['word-a'].manualState='invalid';
+  const saved=progress.state(),invalid=JSON.parse(serialized);invalid.progress.vocab['word-a'].manualState='invalid';
   await progress.importProgress({size:100,text:async()=>JSON.stringify(invalid)} as File);
   expect(progress.state()).toBe(saved);
  });

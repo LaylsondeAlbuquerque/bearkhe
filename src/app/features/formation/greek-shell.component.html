@@ -1,44 +1,45 @@
 <a class="skip-link" href="#main" (click)="skip($event)">Ir para o conteúdo</a>
-@if(content.ready()) {
+@if(content.hebrew || content.ready()) {
  <div class="layout" [attr.data-area]="study.session()?.area || active()">
   <header class="site-header"><div class="header-inner">
-   <a class="wordmark" routerLink="/grego/home" aria-label="Koiné, início"><span class="brand-name">koi<span class="brand-suffix">né</span><span class="brand-dot">.</span></span></a>
-   <div class="nav-container" [class.open]="menuOpen()"><nav class="main-nav" aria-label="Navegação principal">
-    <a routerLink="/grego/home" [class.active]="displayActive()==='home'" [attr.aria-current]="displayActive()==='home'?'page':null">Início</a>
-    @for(area of areaKeys;track area){<a [routerLink]="['/grego',area,'path']" [class.active]="displayActive()===area" [attr.aria-current]="displayActive()===area?'page':null">{{areas[area].name}}</a>}
-    <a routerLink="/grego/reading" [class.active]="displayActive()==='reading'" [attr.aria-current]="displayActive()==='reading'?'page':null">Leitura</a>
-    <a class="nav-about" routerLink="/grego/about" [class.active]="displayActive()==='about'" [attr.aria-current]="displayActive()==='about'?'page':null">O projeto</a><a class="mobile-progress" routerLink="/grego/progress" [class.active]="displayActive()==='progress'" [attr.aria-current]="displayActive()==='progress'?'page':null">Meu progresso</a>
-   </nav></div>
+   <a class="wordmark" routerLink="/" [attr.aria-label]="content.formationName + ', voltar ao Bearkhe'"><span class="brand-name">{{content.formationName}}.</span></a>
+   <div class="nav-container" [class.open]="menuOpen()"><bearkhe-nav-strip><nav id="formation-navigation" class="main-nav" aria-label="Navegação principal">
+    <a [routerLink]="[content.root,'home']" [class.active]="displayActive()==='home'" [attr.aria-current]="displayActive()==='home'?'page':null">Início</a>
+    @for(area of areaKeys;track area){<a [routerLink]="[content.root,area,content.hebrew?'words':'path']" [class.active]="displayActive()===area" [attr.aria-current]="displayActive()===area?'page':null">{{areas[area].name}}</a>}
+    <a [routerLink]="[content.root,'reading']" [class.active]="displayActive()==='reading'" [attr.aria-current]="displayActive()==='reading'?'page':null">Leitura</a>
+    <a class="mobile-progress" [routerLink]="[content.root,'progress']" [class.active]="displayActive()==='progress'" [attr.aria-current]="displayActive()==='progress'?'page':null">Meu progresso</a>
+   </nav></bearkhe-nav-strip></div>
    <div class="header-tools">
-    <button class="header-search search-toggle header-tool" (click)="openSearch()" aria-label="Buscar no conteúdo" title="Buscar no conteúdo"><koine-icon name="search" [size]="19"/></button>
-    <button class="theme-toggle header-tool" (click)="toggleTheme()" [attr.aria-label]="themeLabel()" [title]="themeLabel()"><koine-icon [name]="theme()==='dark'?'sun':'moon'" [size]="19"/></button>
-    <a class="header-progress header-tool" routerLink="/grego/progress" [class.active]="displayActive()==='progress'" [attr.aria-current]="displayActive()==='progress'?'page':null" aria-label="Meu progresso" title="Meu progresso"><koine-icon name="progress" [size]="19"/></a>
-    <button class="menu-toggle header-tool" (click)="toggleMenu()" aria-label="Abrir navegação" [attr.aria-expanded]="menuOpen()"><koine-icon [name]="menuOpen()?'close':'menu'" [size]="23"/></button>
+    <button class="header-search search-toggle header-tool" (click)="openSearch()" aria-label="Buscar no conteúdo" title="Buscar no conteúdo"><span class="header-glyph search" aria-hidden="true"></span></button>
+    <a class="header-progress header-tool" [routerLink]="[content.root,'progress']" [class.active]="displayActive()==='progress'" [attr.aria-current]="displayActive()==='progress'?'page':null" aria-label="Meu progresso" title="Meu progresso"><span class="header-glyph chart" aria-hidden="true"></span></a>
+    <button class="theme-toggle header-tool" (click)="toggleTheme()" [attr.aria-label]="themeLabel()" [title]="themeLabel()">@if(theme()==='dark'){<koine-icon name="sun" [size]="19"/>}@else{<span class="header-glyph moon" aria-hidden="true"></span>}</button>
+    <button class="menu-toggle header-tool" (click)="toggleMenu()" aria-controls="formation-navigation" [attr.aria-label]="menuOpen()?'Fechar navegação':'Abrir navegação'"  [attr.aria-expanded]="menuOpen()"><koine-icon [name]="menuOpen()?'close':'menu'" [size]="19"/></button>
    </div>
   </div></header>
   @if(menuOpen()){<button class="nav-backdrop" (click)="closeMenu()" aria-label="Fechar navegação"></button>}
   <div class="workspace">
-   @if(!study.session()){<div class="topbar"><div class="breadcrumbs"><a routerLink="/grego/home">Início</a><span>/</span><strong>{{crumb()}}</strong></div><span class="local-tag"><koine-icon name="check" [size]="13"/>{{progress.storageAvailable()?'Seu progresso é salvo neste navegador':'Salvamento indisponível'}}</span></div>}
+   @if(!study.session()){<div class="topbar"><div class="breadcrumbs"><a [routerLink]="[content.root,'home']">Início</a><span>/</span><strong>{{crumb()}}</strong></div><span class="local-tag"><koine-icon name="check" [size]="13"/>{{progress.storageAvailable()?'Seu progresso é salvo neste navegador':'Salvamento indisponível'}}</span></div>}
    <main id="main" [class]="'content area-'+(study.session()?.area || active())" tabindex="-1">
     @if(study.session()){<koine-study-session/>}@else{<router-outlet/>}
    </main>
-   <footer class="page-footer"><a class="footer-wordmark" routerLink="/grego/home">koiné.</a><span>Projeto de <a href="https://github.com/LaylsondeAlbuquerque" target="_blank" rel="noopener">Laylson de Albuquerque</a></span><a routerLink="/grego/about">Fontes, licenças e metodologia</a><span class="footer-note">Estudo aberto e gratuito</span></footer>
+   <footer class="page-footer footer-rule"><a class="footer-wordmark" routerLink="/" [attr.aria-label]="content.formationName + ', voltar ao Bearkhe'">{{content.formationName}}.</a><span>Projeto de <a href="https://github.com/LaylsondeAlbuquerque" target="_blank" rel="noopener">Laylson de Albuquerque</a></span>@if(content.hebrew){<a href="THIRD_PARTY_NOTICES.md">Fontes e licenças</a>}@else{<a routerLink="/" fragment="sobre">Fontes, licenças e metodologia</a>}<span class="footer-note">Estudo aberto e gratuito</span></footer>
   </div>
  </div>
  @if(searchOpen()){
   <div class="search-overlay" (click)="overlayClick($event)"><section class="search-dialog" role="dialog" aria-modal="true" aria-label="Buscar no conteúdo">
    <div class="search-dialog-top"><label class="search-field"><koine-icon name="search" [size]="17"/><span class="sr-only">Buscar em aulas, artigos e vocabulário</span><input id="global-search" type="search" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="Um conceito, uma palavra, uma dúvida…" autocomplete="off"></label><button class="icon-button" (click)="closeSearch()" aria-label="Fechar busca"><koine-icon name="close" [size]="17"/></button></div>
    <div id="search-results">
-    @if(searchTerm().length<2){<p class="text-small muted">Digite pelo menos duas letras. Busque em português ou grego, com ou sem acentos.</p>}
+    @if(!content.ready()){<koine-content-status/>}
+    @else if(searchTerm().length<2){<p class="text-small muted">Digite pelo menos duas letras. Busque em português ou {{content.hebrew?"hebraico":"grego"}}, com ou sem acentos.</p>}
     @else{<div class="search-results">
      @for(reading of readings();track reading.id){<a class="search-result" [routerLink]="['/grego',reading.area,reading.readingType,reading.id]">{{reading.title}}<span>{{reading.readingType==='lesson'?'Aula':'Artigo'}} · {{areas[reading.area].name}} · {{levels[reading.level]}}</span></a>}
-     @for(word of words();track word.id){<button class="search-result" (click)="searchWord(word)"><strong class="greek" lang="grc">{{word.lemma}}</strong><span>{{word.meaning}}</span></button>}
+     @for(word of words();track word.id){<button class="search-result" (click)="searchWord(word)"><strong class="greek" [attr.lang]="content.lang" dir="auto">{{word.lemma}}</strong><span>{{word.meaning}}</span></button>}
      @if(!readings().length&&!words().length){<p class="text-small muted">Nenhum resultado. Tente um termo mais curto.</p>}
     </div>}
    </div>
   </section></div>
  }
 } @else {
- <main class="loading"><span class="brand-mark">κ.</span>@if(content.error()){<h1 class="loading-title">O estudo ainda não abriu.</h1><p>{{content.error()}} Recarregue a página ou confira a conexão.</p><button class="button button-primary" (click)="reload()">Tentar novamente</button>}@else{<p>Abrindo seu espaço de estudo…</p>}</main>
+ <main class="loading"><span class="brand-mark">{{content.formationName}}.</span>@if(content.error()){<h1 class="loading-title">O estudo ainda não abriu.</h1><p>{{content.error()}} Confira a conexão e tente novamente.</p><button class="button button-primary" (click)="retryContent()">Tentar novamente</button>}@else{<p>Abrindo seu espaço de estudo…</p>}</main>
 }
 @if(progress.message()){<div class="toast" role="status">{{progress.message()}}</div>}

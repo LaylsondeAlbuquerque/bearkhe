@@ -19,6 +19,7 @@ As fichas do repertório em `data/greek/vocabulary/forms/` também derivam as fo
 - Licença: https://github.com/Clear-Bible/macula-greek/blob/main/LICENSE.md
 - Dados utilizados: lemas e classes gramaticais sob CC BY 4.0.
 - A Leitura usa também referências e a classificação de nomes próprios; o alinhamento compara as formas na mesma posição do mesmo versículo, ignorando caixa e acentos agudo/grave/circunflexo, preservando espíritos, diérese, iota subscrito, letras e ordem. A variante Μωσῆς/Μωϋσῆς é aceita especificamente em João 8:5. A junção dos lemas com o vocabulário permanece NFC exata, sem fundir homógrafos. Não publica glossas nem campos MARBLE na leitura. O índice mantém IDs existentes do vocabulário, correções documentadas e dependências externas bloqueantes. Nomes próprios são dispensados por convenção didática, por ocorrência, não por grafia.
+- Nos versículos alinhados, a consulta de palavras associa cada posição do texto exibido ao ID do lema e à análise morfológica da ocorrência no MACULA, com rótulos em português. Pontuação sem lema fica sem vínculo.
 - O índice `data/greek/reading/vocabulary-books.json` deriva contagens por lema dentro de cada livro e a posição da primeira ocorrência, após as mesmas correções documentadas de lematização. Inclui nomes próprios. Não acrescenta glossas ou dados MARBLE e mantém CC BY 4.0 e as atribuições acima.
 - Commit consultado: `8423afe47b9e8f24b7772e808af45c7159a6fe7e`.
 - SHA-256 do TSV de origem: `7f71504fdee8659bdd9f85342e4103d645864c2851b8205915bb298f0c004cc5`.

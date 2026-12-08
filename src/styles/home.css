@@ -1707,3 +1707,7 @@ html[data-theme] .area-home .discovery-card.vocabulary {
 html[data-theme] .area-home .discovery-card.vocabulary .discovery-top {
   color: var(--purple);
 }
+
+html[data-theme] .area-home .hebrew-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));
+}

@@ -1,0 +1,68 @@
+<div class="portal" id="inicio">
+  <header class="mast">
+    <div class="mast-inner">
+      <a class="brand" routerLink="/" fragment="inicio" aria-label="Bearkhe, início">Bearkhe.</a>
+      <bearkhe-nav-strip id="portal-navigation" [class.expanded]="menuOpen()"><nav aria-label="Navegação do Bearkhe" (click)="menuOpen.set(false)">
+        <a routerLink="/" fragment="inicio" [attr.aria-current]="!aboutVisible()?'location':null">Início</a>
+        <a routerLink="/" fragment="sobre" [attr.aria-current]="aboutVisible()?'location':null">O projeto</a>
+      </nav></bearkhe-nav-strip>
+      <div class="tools">
+        <button type="button" aria-label="Buscar no Bearkhe" title="Buscar no Bearkhe" (click)="open('search')"><span class="header-glyph search" aria-hidden="true"></span></button>
+        <button type="button" aria-label="Meu progresso" title="Meu progresso" (click)="open('progress')"><span class="header-glyph chart" aria-hidden="true"></span></button>
+        <button type="button" (click)="changeTheme()" [attr.aria-label]="theme()==='dark'?'Ativar modo claro':'Ativar modo noturno'" title="Alternar tema">@if(theme()==='dark'){<koine-icon name="sun" [size]="'1em'"/>}@else{<span class="header-glyph moon" aria-hidden="true"></span>}</button>
+        <button class="mobile-menu" type="button" aria-controls="portal-navigation" [attr.aria-expanded]="menuOpen()" [attr.aria-label]="menuOpen()?'Fechar navegação':'Abrir navegação'" (click)="menuOpen.set(!menuOpen())"><koine-icon [name]="menuOpen()?'close':'menu'" [size]="'1em'"/></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <h1 class="sr-only">Bearkhe — escolha o idioma de estudo</h1>
+    <section #panel class="selector" [style.--split]="split()+'%'" aria-label="Escolha seu idioma" aria-describedby="panel-hint">
+      <canvas class="panel-letters field-greek" aria-hidden="true"></canvas>
+      <canvas class="panel-letters field-hebrew" aria-hidden="true"></canvas>
+      <div class="pairs" [style.--latin]="latinProgress()*100+'%'" [style.--latin-ratio]="latinProgress()" [attr.data-side]="side()"
+           (pointerenter)="move($event)" (pointermove)="move($event)" (pointerleave)="reset()" (focusout)="reset()">
+        <a class="choice hebrew" aria-label="Bereshit — entrar em Hebraico bíblico" routerLink="/hebraico/home" (focus)="$any($event.target).matches(':focus-visible') && highlight('he')">
+          <span class="identity">
+            <span class="original" aria-hidden="true"><span class="extension"><i class="glyph reshit"></i></span><i class="glyph be"></i></span>
+            <span class="course"><span class="latin-name">Bereshit.</span><small><span class="mouse-hint">Hebraico bíblico</span><span class="touch-hint">Toque para aprender hebraico</span></small></span></span>
+        </a>
+        <a class="choice greek" aria-label="Enarkhe — entrar em Grego koiné" routerLink="/grego/home" (focus)="$any($event.target).matches(':focus-visible') && highlight('grc')">
+          <span class="identity">
+            <span class="original" aria-hidden="true"><span class="extension"><i class="glyph en"></i></span><i class="glyph arkhe"></i></span>
+            <span class="course"><span class="latin-name">Enarkhe.</span><small><span class="mouse-hint">Grego koiné</span><span class="touch-hint">Toque para aprender grego</span></small></span></span>
+        </a>
+      </div>
+      <button type="button" class="panel-pause" data-motion-toggle aria-label="Pausar animação" aria-pressed="false"><span aria-hidden="true">Ⅱ</span><span>Pausar animação</span></button>
+      <p id="panel-hint"><span class="mouse-hint">Mova o mouse e clique no idioma que deseja estudar.</span></p>
+    </section>
+    <section #aboutSection id="sobre" aria-labelledby="about-title">
+      <h2 id="about-title" class="section-title">Sobre o projeto</h2>
+      <p class="project-subtitle">Um projeto de Laylson de Albuquerque para estudar hebraico bíblico e grego koiné e ler a Bíblia em suas línguas originais.</p>
+      <koine-about #project/>
+    </section>
+  </main>
+  <footer class="portal-footer footer-rule">
+    <div class="footer-inner">
+      <a class="brand" routerLink="/" fragment="inicio" aria-label="Bearkhe, voltar ao início">Bearkhe.</a>
+      <ul>
+        <li>Projeto de <a href="https://github.com/LaylsondeAlbuquerque">Laylson de Albuquerque</a></li>
+        <li><a routerLink="/" fragment="fontes" (click)="project.openReferences()">Fontes, licenças e metodologia</a></li>
+        <li>Estudo aberto e gratuito</li>
+      </ul>
+    </div>
+  </footer>
+  <dialog #dialog (click)="$event.target===dialog && close()" aria-labelledby="tool-title">
+    <div class="tool-panel">
+      <header><h2 id="tool-title">{{tool()==='search'?'Buscar no Bearkhe':'Meu progresso'}}</h2><button type="button" aria-label="Fechar" (click)="close()"><koine-icon name="close"/></button></header>
+      @if(tool()==='search'){
+        <input type="search" aria-label="Buscar áreas e formações" placeholder="Busque uma área ou formação" [value]="query()" (input)="query.set($any($event.target).value)">
+        @for(item of results();track item.path+item.name){
+          <a [routerLink]="item.path" [fragment]="item.fragment" (click)="close()">{{item.name}}</a>
+        }@empty{<p>Nenhuma área encontrada.</p>}
+      }@else{
+        <a routerLink="/hebraico/progress" (click)="close()">Bereshit · Hebraico bíblico</a>
+        <a routerLink="/grego/progress" (click)="close()">Enarkhe · Grego koiné</a>
+      }
+    </div>
+  </dialog>
+</div>

@@ -2,7 +2,7 @@
   @if (study.finished()) {
     <div class="session-wrap">
       <section class="session-result">
-        <div class="result-glyph" lang="grc">{{ study.errors().length ? 'μελέτη' : 'καλῶς' }}</div>
+        <div class="result-glyph" [attr.lang]="content.lang" dir="auto">{{ content.hebrew ? (study.errors().length ? 'חֲזָרָה' : 'טוֹב') : study.errors().length ? 'μελέτη' : 'καλῶς' }}</div>
         <span class="eyebrow">Sessão concluída</span>
         <h1>{{ study.errors().length ? 'Revise os pontos de atenção.' : 'Sessão concluída.' }}</h1>
         <div class="result-count">{{ s.correct }}<span> / {{ s.questions.length }} acertos</span></div>
@@ -49,11 +49,11 @@
             <div class="card-edge"><span>{{ back() ? 'VERSO' : 'FRENTE' }}</span><span [class.core-badge]="currentWord()?.core300">{{ q.label || (s.area === 'vocabulary' ? 'Vocabulário' : levels[progressLevel(s.area)]) }}</span></div>
             @if (back()) {
               <div class="recall-status" [class.recall-error]="!s.lastCorrect"><koine-icon [name]="s.lastCorrect ? 'check' : 'info'" [size]="18" />{{ s.lastCorrect ? 'Acertou.' : 'Vamos revisar.' }}</div>
-              <h2 class="card-answer" [attr.lang]="q.optionsLang === 'grc' || isGreek(answerText(q)) ? 'grc' : null">{{ answerText(q) }}</h2>
+              <h2 class="card-answer" [attr.lang]="q.optionsLang === 'grc' || isGreek(answerText(q)) ? content.lang : null">{{ answerText(q) }}</h2>
               <p class="card-explanation">{{ q.explanation }}</p>
               @if (q.lessonId) {<a class="text-link" [routerLink]="['/grego', s.area, 'lesson', q.lessonId]">Revisar a aula<koine-icon name="arrow" [size]="14" /></a>}
             } @else {
-              @if (q.greek) {<div class="card-greek" [class.long]="q.greek.length > 30" lang="grc">{{ q.greek }}</div>}
+              @if (q.greek) {<div class="card-greek" [class.long]="q.greek.length > 30" [attr.lang]="content.lang" dir="auto">{{ q.greek }}</div>}
               @if (q.stimulus) {<div class="card-stimulus">{{ q.stimulus }}</div>}
               @if (q.prompt) {<h2>{{ q.prompt }}</h2>}
               @if (audioSource(q); as audio) {
@@ -61,7 +61,7 @@
               }
               <p class="card-instruction">{{ s.answered ? 'Você já respondeu a este cartão.' : 'Pense na resposta. Depois selecione uma alternativa abaixo.' }}</p>
             }
-            <div class="card-bottom-mark">κ.</div>
+            <div class="card-bottom-mark">{{content.hebrew?"ב":"κ."}}</div>
           </section>
         </div>
         @if (currentWord(); as word) {
@@ -79,7 +79,7 @@
         <section class="practice-question" aria-labelledby="practice-prompt">
           <div class="challenge-meta"><span>{{ types[q.kind][0] }}</span><span [class.core-badge]="currentWord()?.core300">{{ q.label || (s.area === 'vocabulary' ? 'Vocabulário' : levels[progressLevel(s.area)]) }}</span></div>
           <h2 id="practice-prompt">{{ q.prompt }}</h2><p class="challenge-instruction">{{ types[q.kind][1] }}</p>
-          @if (q.greek) {<div class="question-greek" [class.long]="q.greek.length > 30" lang="grc">{{ q.greek }}</div>}
+          @if (q.greek) {<div class="question-greek" [class.long]="q.greek.length > 30" [attr.lang]="content.lang" dir="auto">{{ q.greek }}</div>}
           @if (q.stimulus) {<div class="practice-stimulus">{{ q.stimulus }}</div>}
           @if (audioSource(q); as audio) {<audio controls preload="none" aria-label="Ouvir vocábulo" class="study-audio"><source [src]="audio">Seu navegador não oferece reprodução de áudio.</audio>}
           <div class="practice-exercise">
@@ -100,7 +100,7 @@
                 <div class="match-grid" [class.alphabet-match]="alphabetMatch(q)">
                   <div class="match-column">
                     @for (pair of q.pairs || []; track $index; let i = $index) {
-                      <button class="match-button left" [attr.lang]="hasGreek(pair.left) ? 'grc' : null" [style.grid-column]="1" [style.grid-row]="i + 1" [class.matched]="s.matched.includes(i)" [class.selected]="s.matchLeft === i" [disabled]="s.matched.includes(i) || s.answered" [attr.aria-pressed]="s.matchLeft === i" (click)="study.selectLeft(i)">{{ pair.left }}@if (s.matched.includes(i)) {<koine-icon name="check" [size]="14" />}</button>
+                      <button class="match-button left" [attr.lang]="(content.hebrew || hasGreek(pair.left)) ? content.lang : null" [style.grid-column]="1" [style.grid-row]="i + 1" [class.matched]="s.matched.includes(i)" [class.selected]="s.matchLeft === i" [disabled]="s.matched.includes(i) || s.answered" [attr.aria-pressed]="s.matchLeft === i" (click)="study.selectLeft(i)">{{ pair.left }}@if (s.matched.includes(i)) {<koine-icon name="check" [size]="14" />}</button>
                     }
                   </div>
                   <div class="match-column">
@@ -142,7 +142,7 @@
 <ng-template #answers let-q="q" let-s="s" let-flash="flash">
   <div class="answers" [class.flash-options]="flash" [class.short-options]="flash && shortOptions(q)" [class.long-options]="flash && !shortOptions(q)">
     @for (option of q.options || []; track $index; let i = $index) {
-      <button class="answer" [class.correct]="s.answered && i === q.answer" [class.wrong]="s.answered && i === s.selected && i !== q.answer" [class.chosen]="!s.answered && s.draftAnswer === i" [disabled]="s.answered" [attr.aria-pressed]="s.answered ? i === s.selected : s.draftAnswer === i" (click)="study.choose(i)"><span class="answer-letter">{{ letter(i) }}</span><span [attr.lang]="q.optionsLang === 'grc' || isGreek(option) ? 'grc' : null">{{ option }}</span>@if (s.answered && i === q.answer) {<koine-icon name="check" [size]="17" />}</button>
+      <button class="answer" [class.correct]="s.answered && i === q.answer" [class.wrong]="s.answered && i === s.selected && i !== q.answer" [class.chosen]="!s.answered && s.draftAnswer === i" [disabled]="s.answered" [attr.aria-pressed]="s.answered ? i === s.selected : s.draftAnswer === i" (click)="study.choose(i)"><span class="answer-letter">{{ letter(i) }}</span><span [attr.lang]="q.optionsLang === 'grc' || isGreek(option) ? content.lang : null">{{ option }}</span>@if (s.answered && i === q.answer) {<koine-icon name="check" [size]="17" />}</button>
     }
   </div>
 </ng-template>

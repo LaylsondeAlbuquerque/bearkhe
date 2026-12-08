@@ -1,6 +1,8 @@
 tmp/
 fontes-locais/
 fontes-externas/
+/data/hebrew/reading/source/
+/data/hebrew/vocabulary/strong-source.json
 node_modules/
 .venv/
 __pycache__/

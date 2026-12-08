@@ -49,14 +49,14 @@ describe('WordRepertoryComponent', () => {
     const fixture=TestBed.createComponent(WordRepertoryComponent);
     fixture.componentInstance.changeBook(change('JHN'));
     fixture.componentInstance.changeBookOrder(change('appearance'));
-    const restored=new RepertoryViewState();
+    const restored=TestBed.runInInjectionContext(()=>new RepertoryViewState());
     expect(restored.bookId()).toBe('JHN');expect(restored.bookOrder()).toBe('appearance');
     fixture.componentInstance.changeBook(change(''));
-    expect(new RepertoryViewState().bookId()).toBe('');
+    expect(TestBed.runInInjectionContext(()=>new RepertoryViewState()).bookId()).toBe('');
   });
 
   it('selects the saved book after its options load asynchronously',()=>{
-    const saved=new RepertoryViewState();saved.bookId.set('JHN');saved.saveBookSelection();
+    const saved=TestBed.runInInjectionContext(()=>new RepertoryViewState());saved.bookId.set('JHN');saved.saveBookSelection();
     const fixture=TestBed.createComponent(WordRepertoryComponent);fixture.detectChanges();
     expect(fixture.componentInstance.bookId()).toBe('JHN');
     expect(fixture.nativeElement.querySelector('#vocab-book').options.length).toBe(1);

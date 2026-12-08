@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('reading_build', ROOT / 'scripts/greek/reading-build.py')
 reading = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(reading)
-FIELDS = ['class', 'person', 'number', 'gender', 'case', 'tense', 'voice', 'mood', 'degree']
+FIELDS = reading.MORPHOLOGY_FIELDS
 
 def bucket(word_id):
     assert word_id.isascii()

@@ -1,7 +1,7 @@
 <header [class]="'formation-heading ' + area()">
   <div class="formation-heading-icon"></div>
-  <div><div class="eyebrow">FORMAÇÃO · GREGO KOINÉ</div><h1>{{ areas[area()].name }}</h1><p>{{ areas[area()].focus }}</p>
-    <div class="formation-info"><span><koine-icon name="path" [size]="14"/>{{ allLessons().length }} aulas</span><span><koine-icon name="book" [size]="14"/>{{ content.articlesFor(area()).length }} artigos</span>@if (showLevels()) {<span><koine-icon name="path" [size]="14"/>4 níveis</span>}@if (moduleCount()) {<span>{{ moduleCount() }} módulos</span>}<span><koine-icon name="practice" [size]="14"/>{{ questionCount() }} exercícios</span>@if (area() === 'vocabulary') {<span>{{ number.format(content.vocabulary.entries.length) }} vocábulos</span>}</div>
+  <div><div class="eyebrow">FORMAÇÃO · {{ content.hebrew ? "HEBRAICO BÍBLICO" : "GREGO KOINÉ" }}</div><h1>{{ areas[area()].name }}</h1><p>{{ areas[area()].focus }}</p>
+    <div class="formation-info">@if(!content.hebrew){<span><koine-icon name="path" [size]="14"/>{{ allLessons().length }} aulas</span><span><koine-icon name="book" [size]="14"/>{{ content.articlesFor(area()).length }} artigos</span>@if (showLevels()) {<span><koine-icon name="path" [size]="14"/>4 níveis</span>}@if (moduleCount()) {<span>{{ moduleCount() }} módulos</span>}<span><koine-icon name="practice" [size]="14"/>{{ questionCount() }} exercícios</span>}@if (area() === 'vocabulary' && (!content.hebrew || content.ready())) {<span>{{ number.format(content.vocabulary.entries.length) }} vocábulos</span>}</div>
   </div>
 </header>
 @if (area() === 'semantics') {
@@ -17,17 +17,20 @@
 @if (showLevels()) {
 <div class="level-bar"><span>Selecione seu nível</span><div class="level-buttons" aria-label="Escolher nível">
   @for (name of levels; track $index) {
-    <button class="level-button" [class.active]="level() === $index" (click)="progress.setLevel(area(), $index)" [attr.aria-pressed]="level() === $index"><span class="level-no">{{ $index + 1 }}</span>{{ name }}</button>
+    <button class="level-button" [class.active]="level() === $index" (click)="progress.setLevel(area(), $index)" [attr.aria-pressed]="level() === $index">{{ name }}</button>
   }
 </div></div>
 }
 <div class="study-layout">
 <nav class="study-rail" aria-label="Modos de estudo">
   @for (item of tabs(); track item.key) {
-    <a class="study-rail-link" [class.active]="tab() === item.key" [routerLink]="['/grego', area(), item.key]" [attr.aria-label]="item.title" [attr.aria-current]="tab() === item.key ? 'page' : null"><span class="study-rail-icon"><koine-icon [name]="item.icon" [size]="24"/></span><span class="study-rail-label">{{ item.title }}</span></a>
+    <a class="study-rail-link" [class.active]="tab() === item.key" [routerLink]="[content.root, area(), item.key]" [attr.aria-label]="item.title" [attr.aria-current]="tab() === item.key ? 'page' : null"><span class="study-rail-icon"><koine-icon [name]="item.icon" [size]="24"/></span><span class="study-rail-label">{{ item.title }}</span></a>
   }
 </nav>
 <div class="study-panel">
+@if (content.hebrew && !content.ready()) {
+  <koine-content-status/>
+} @else {
 @switch (tab()) {
   @case ('path') {
     <div class="level-summary"><div><h2>Seu percurso · {{ levels[level()] }}</h2><p>{{ levelDescriptions()[level()] }}</p></div><span class="pill">{{ current().length }} aulas</span></div>
@@ -59,6 +62,7 @@
     @if (area() === 'vocabulary') {<koine-word-repertory/>} @else {<koine-study-landing [area]="area()" [mode]="mode()"/>}
   }
   @default {<koine-study-landing [area]="area()" [mode]="mode()"/>}
+}
 }
 </div>
 </div>

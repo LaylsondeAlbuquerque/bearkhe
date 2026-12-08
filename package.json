@@ -1,9 +1,9 @@
 {
-  "name": "koine-estudos",
+  "name": "bearkhe",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Plataforma Angular de estudo do grego koiné, compatível com GitHub Pages.",
+  "description": "Plataforma Angular de estudo do grego koiné e do hebraico bíblico.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Laylson de Albuquerque (https://github.com/LaylsondeAlbuquerque)",
   "scripts": {
@@ -13,7 +13,7 @@
     "start": "ng serve --host 127.0.0.1",
     "dev": "npm start",
     "build": "ng build && node scripts/finalize-build.mjs",
-    "build:pages": "ng build --base-href /koine-estudos/ && node scripts/finalize-build.mjs",
+    "build:pages": "ng build --base-href /bearkhe/ && node scripts/finalize-build.mjs",
     "validate": "node scripts/validate.mjs",
     "test:logic": "node --test scripts/core.test.mjs scripts/catalog.test.mjs scripts/greek/vocabulary-full.test.mjs",
     "test": "ng test --watch=false",

@@ -643,8 +643,11 @@ html[data-theme] .layout[data-area=home] .topbar {
   display: none;
 }
 
+.footer-rule {
+  border-top: var(--ui-line-width) solid var(--logo-ink);
+}
+
 html[data-theme] .page-footer {
-  border-top: 2px solid var(--rule-green);
   gap: 24px;
   padding: 32px 0;
   font-size: 11px;
@@ -709,7 +712,7 @@ html[data-theme] .site-header :is(a,button):focus-visible {
 
 }
 
-@media (max-width:1100px) {
+@media (max-width:640px) {
   html[data-theme] .site-header .brand-name {
     font-size: 34px;
   }
@@ -837,42 +840,52 @@ html[data-theme] .content.area-home {
   padding: 0;
 }
 
-/* Cabeçalho: mesma margem do conteúdo, sem outra regra de padding lateral. */
-
+/* Cabeçalhos usam a escala do portal. O conteúdo de estudo conserva espaço para a toolbar. */
 html[data-theme] .site-header .header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: var(--site-frame-width);
-  max-width: none;
-  min-height: 96px;
-  height: auto;
-  margin: 0 auto;
-  padding: 20px 0;
-  gap: 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:var(--header-frame);
+  min-height:var(--header-height);
+  margin:auto;
+  padding:0;
+  gap:var(--header-gap);
+}
+html[data-theme] .site-header .brand-name {font-size:var(--type-brand);line-height:1.2}
+html[data-theme] .site-header .header-tools {gap:0}
+html[data-theme] .header-tools .header-tool {
+  width:var(--header-target);height:var(--header-target);min-width:var(--header-target);
+}
+.header-glyph {
+  display:block;
+  width:var(--header-icon);
+  height:var(--header-icon);
+  background:currentColor;
+  mask:url('../../assets/bearkhe/nav-tools.svg') left / auto 100% no-repeat;
+}
+.header-glyph.chart {mask-position:center}
+.header-glyph.moon {mask-position:right}
+html[data-theme] .header-tools svg {width:var(--header-icon);height:var(--header-icon)}
+html[data-theme] .site-header .nav-container {min-width:0;--nav-surface:var(--header-bg)}
+html[data-theme] .site-header .main-nav a {
+  font-size:var(--type-nav);min-height:var(--header-target);line-height:1.3;
+  flex-shrink:0;text-transform:none;
+}
+@media(min-width:641px){
+  html[data-theme] .site-header .main-nav {
+    width:max-content;margin:0;gap:clamp(1rem,2.36vw,2.125rem);
+  }
+  html[data-theme] .header-tools .header-progress {display:grid}
+  html[data-theme] .site-header .main-nav a:hover:not(.active) {padding-inline:0}
+  html[data-theme] .nav-backdrop {display:none}
+}
+@media(max-width:640px){
+  html[data-theme] .nav-backdrop {top:var(--header-height)}
 }
 
-@media (min-width:1101px) and (max-width:1280px) {
-  html[data-theme] .site-header .header-inner {
-    gap: 18px;
-  }
-
-}
-
-@media (max-width:1100px) {
-  html[data-theme] .site-header .header-inner {
-    min-height: 84px;
-    padding: 18px 0;
-    gap: 15px;
-  }
-
-}
-
-@media (max-width:700px) {
-  html[data-theme] .site-header .header-inner {
-    min-height: 80px;
-    padding: 16px 0;
-    gap: 10px;
-  }
-
+/* A régua do rodapé se prolonga igualmente além das duas margens de texto. */
+html[data-theme] .page-footer.footer-rule {
+  box-sizing:border-box;
+  width:var(--rule-width);
+  padding-inline:var(--rule-overhang);
 }

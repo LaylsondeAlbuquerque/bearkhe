@@ -5,7 +5,7 @@
     "analytics": false
   },
   "projects": {
-    "koine": {
+    "bearkhe": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
@@ -14,7 +14,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "outputPath": "dist/koine",
+            "outputPath": "dist/bearkhe",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
@@ -22,6 +22,7 @@
               {
                 "glob": "**/*.json",
                 "input": "data",
+                "ignore": ["hebrew/reading/source/**", "hebrew/vocabulary/strong-source.json"],
                 "output": "data"
               },
               {
@@ -77,10 +78,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "koine:build:production"
+              "buildTarget": "bearkhe:build:production"
             },
             "development": {
-              "buildTarget": "koine:build:development"
+              "buildTarget": "bearkhe:build:development"
             }
           },
           "defaultConfiguration": "development"

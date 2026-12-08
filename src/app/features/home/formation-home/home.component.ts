@@ -22,6 +22,12 @@ export class HomeComponent {
   readonly areas = AREAS;
   readonly areaKeys = AREA_KEYS;
   readonly levels = LEVELS;
+  readonly hebrewPaths = [
+    {route:'/hebraico/vocabulary/words', style:'vocabulary', name:'Vocabulário',
+      description:'Explore o repertório por livro, marque palavras aprendidas e selecione as que deseja revisar.', action:'Abrir repertório'},
+    {route:'/hebraico/reading', style:'syntax', name:'Leitura da Bíblia Hebraica',
+      description:'Leia o texto completo ou encontre versículos com o vocabulário que já aprendeu.', action:'Abrir leitura'}
+  ] as const;
   readonly descriptions: Record<Area, string> = {
     morphology: 'Alfabeto, declinações, pronomes e sistema verbal. Aprenda a reconhecer e analisar as formas.',
     syntax: 'Casos, funções e construções. Entenda as relações da oração e compare abordagens.',
@@ -35,8 +41,19 @@ export class HomeComponent {
   readonly exerciseCount = computed(() => this.content.lessons.reduce((count, lesson) => count + lesson.questions.length, 0));
   readonly picks = computed(() => [this.content.articlesFor('morphology', 0)[0], this.content.articlesFor('syntax', 0)[0], this.content.articlesFor('vocabulary', 0)[1], this.content.articlesFor('semantics', 0)[0]].filter(Boolean));
 
+  readonly hebrewProgress = computed(() => {
+    const ids = this.content.vocabularyOverview();
+    return ids && {total: ids.length, learned: ids.filter(id => this.progress.wordLearned(id)).length};
+  });
+
   constructor() {
-    afterNextRender(() => mountHomeMotion());
+    afterNextRender(() => {
+      mountHomeMotion(this.content.lang);
+      if (this.content.hebrew) {
+        // A network error may hide the counters, but the home links remain usable.
+        void this.content.loadVocabularyOverview().catch(() => {});
+      }
+    });
     inject(DestroyRef).onDestroy(() => unmountHomeMotion());
   }
   total(area: Area): number { return area === 'vocabulary' ? this.content.vocabulary.entries.length : this.content.lessonsFor(area).length; }

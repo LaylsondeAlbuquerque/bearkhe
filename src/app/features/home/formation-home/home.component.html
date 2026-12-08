@@ -1,22 +1,47 @@
 <div class="home-flow">
-  @if (first(); as firstLesson) {
+  @let firstLesson = first();
     <section class="home-hero" aria-labelledby="home-title">
       <canvas id="home-motion" aria-hidden="true"></canvas><div class="hero-atmosphere" aria-hidden="true"></div>
       <div class="hero-copy">
-        <p class="hero-kicker">GREGO KOINÉ · ESTUDO ABERTO</p>
-        <h1 id="home-title">Aprenda grego.<br><span>Leia o Novo Testamento.</span></h1>
-        <p class="hero-description">Morfologia, sintaxe, vocabulário e semântica.<br>Um percurso do alfabeto à interpretação do texto.</p>
+        <p class="hero-kicker">{{ content.formationName }} · {{ content.hebrew ? "HEBRAICO BÍBLICO" : "GREGO KOINÉ" }}</p>
+        <h1 id="home-title">{{ content.hebrew ? "Aprenda hebraico." : "Aprenda grego." }}<br><span>{{ content.hebrew ? "Leia a Bíblia Hebraica." : "Leia o Novo Testamento." }}</span></h1>
+        <p class="hero-description">@if(content.hebrew){Estude as palavras de cada livro.<br>Reconheça suas formas no texto bíblico.}@else{Morfologia, sintaxe, vocabulário e semântica.<br>Um percurso do alfabeto à interpretação do texto.}</p>
         <div class="hero-actions">
-          <a class="button hero-start" [routerLink]="['/grego/morphology/lesson', firstLesson.id]">{{ completed() ? 'Continuar estudando' : 'Começar a estudar' }}<span><koine-icon name="arrow" [size]="19"/></span></a>
-          <button class="hero-explore" (click)="explore()">Conhecer as formações<koine-icon name="arrow" [size]="16"/></button>
+          @if(content.hebrew){
+            <a class="button hero-start" routerLink="/hebraico/vocabulary/words">Estudar vocabulário<span><koine-icon name="arrow" [size]="19"/></span></a>
+          }@else if(firstLesson){
+          <a class="button hero-start"  [routerLink]="['/grego/morphology/lesson', firstLesson.id]">{{ completed() ? 'Continuar estudando' : 'Começar a estudar' }}<span><koine-icon name="arrow" [size]="19"/></span></a>
+          }
+          <button class="hero-explore" (click)="explore()">{{ content.hebrew ? "Explorar o Bereshit" : "Conhecer as formações" }}<koine-icon name="arrow" [size]="16"/></button>
         </div>
       </div>
       <div class="hero-bottom">
-        <span>{{ content.lessons.length }} aulas <i></i>{{ content.articles.length }} artigos <i></i>{{ exerciseCount() }} exercícios <i></i>{{ number.format(content.vocabulary.entries.length) }} vocábulos</span>
+        <span>@if(content.hebrew){Bíblia Hebraica @if(hebrewProgress(); as overview){<i></i>{{ number.format(overview.total) }} vocábulos}}@else{ {{ content.lessons.length }} aulas <i></i>{{ content.articles.length }} artigos <i></i>{{ exerciseCount() }} exercícios <i></i>{{ number.format(content.vocabulary.entries.length) }} vocábulos}</span>
         <button class="motion-toggle" data-motion-toggle aria-label="Pausar animação" aria-pressed="false"><span aria-hidden="true">Ⅱ</span><span>Pausar animação</span></button>
       </div>
     </section>
-  }
+  @if(content.hebrew){
+    <section class="home-section home-formations" id="formacoes">
+      <div class="section-heading"><div><p class="section-kicker">ESCOLHA SEU PERCURSO</p><h2>Vocabulário e leitura.</h2></div><p class="section-intro">Escolha um livro para estudar suas palavras ou abra o texto para consultar uma forma hebraica.</p></div>
+      <div class="formation-grid hebrew-grid">
+        @for (path of hebrewPaths; track path.route) {
+          <a class="formation-card" [class]="path.style" [routerLink]="path.route">
+            <div class="formation-cover"><koine-artwork [area]="path.style" [hebrew]="true"/></div>
+            <div class="formation-body"><h3>{{ path.name }}</h3><p>{{ path.description }}</p></div>
+            <div class="formation-footer"><span>{{ path.action }}</span><koine-icon name="arrow" [size]="16"/></div>
+          </a>
+        }
+      </div>
+    </section>
+    <section class="home-section home-practice">
+      <div class="section-heading"><div><p class="section-kicker">DA LEITURA À PRÁTICA</p><h2>Pratique as palavras.</h2></div></div>
+      <div class="quick-grid hebrew-grid">
+        <a class="quick-card vocabulary" routerLink="/hebraico/vocabulary/flashcards"><span class="quick-icon"><koine-icon name="cards" [size]="26"/></span><span><strong>Flashcards</strong><small>Revise as palavras que você selecionou.</small></span><koine-icon name="arrow" [size]="18"/></a>
+        <a class="quick-card vocabulary" routerLink="/hebraico/vocabulary/practice"><span class="quick-icon"><koine-icon name="practice" [size]="26"/></span><span><strong>Prática de vocabulário</strong><small>Relacione as palavras aos seus significados.</small></span><koine-icon name="arrow" [size]="18"/></a>
+      </div>
+    </section>
+    <section class="home-section"><div class="home-priority"><div><p class="section-kicker">SEU REPERTÓRIO</p><h2>Vocabulário aprendido</h2>@if(hebrewProgress(); as overview){<p>{{ number.format(overview.learned) }} de {{ number.format(overview.total) }} vocábulos aprendidos.</p>}</div><div class="priority-action"><a class="button hero-start" routerLink="/hebraico/progress">Ver meu progresso<span><koine-icon name="arrow" [size]="18"/></span></a></div></div></section>
+  }@else{
   <section class="home-section home-formations" id="formacoes">
     <div class="section-heading"><div><p class="section-kicker">ESCOLHA SEU PERCURSO</p><h2>Quatro formas de avançar<br>na mesma língua.</h2></div><p class="section-intro">Comece pelos fundamentos ou vá direto ao seu nível. Cada formação reúne explicações e atividades para praticar.</p></div>
     <div class="formation-grid">
@@ -33,7 +58,7 @@
       }
     </div>
   </section>
-  @if (first(); as firstLesson) {
+  @if (firstLesson) {
     <section class="home-section"><div class="study-resume"><div class="resume-label">{{ completed() ? 'SEU PRÓXIMO PASSO' : 'PRIMEIRA AULA' }}</div><div class="resume-main"><span>{{ areas[firstLesson.area].name }} · {{ levels[firstLesson.level] }} · {{ firstLesson.minutes }} min</span><h2>{{ firstLesson.title }}</h2><p>{{ firstLesson.summary }}</p></div><a class="button button-primary" [routerLink]="['/grego', firstLesson.area, 'lesson', firstLesson.id]">{{ completed() ? 'Continuar aula' : 'Estudar agora' }}<koine-icon name="arrow" [size]="17"/></a></div></section>
   }
   <section class="home-section home-practice">
@@ -54,4 +79,5 @@
     </div>
   </section>
   <section class="home-section"><div class="home-priority"><div><p class="section-kicker">SEU NÚCLEO DE VOCABULÁRIO</p><h2>As 300 palavras<br>que mais aparecem.</h2><p>{{ progress.coreMastered() }} de 300 memorizadas · {{ percent.format(content.vocabulary.meta.core300?.coveragePercent || 0) }}% das ocorrências no corpus utilizado.</p></div><div class="priority-action"><a class="button hero-start" routerLink="/grego/vocabulary/words">Explorar vocabulário<span><koine-icon name="arrow" [size]="18"/></span></a><p>{{ progress.dueCount() ? progress.dueCount() + ' vocábulos para revisar hoje.' : 'Memorização com revisão em dias diferentes.' }}</p></div></div></section>
+  }
 </div>

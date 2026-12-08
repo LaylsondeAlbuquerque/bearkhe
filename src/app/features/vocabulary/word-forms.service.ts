@@ -10,10 +10,11 @@ const labels: Record<string,string> = {
   first:'1ª pessoa',second:'2ª pessoa',third:'3ª pessoa',singular:'singular',plural:'plural',feminine:'feminino',masculine:'masculino',neuter:'neutro',
   accusative:'acusativo',dative:'dativo',genitive:'genitivo',nominative:'nominativo',vocative:'vocativo',
   aorist:'aoristo',future:'futuro',imperfect:'imperfeito',perfect:'perfeito',pluperfect:'mais-que-perfeito',present:'presente',
+  common:'comum',proper:'próprio',personal:'pessoal',demonstrative:'demonstrativo',relative:'relativo',interrogative:'interrogativo',indefinite:'indefinido',substantive:'substantivado',possessive:'possessivo',adverbial:'adverbial',
   active:'voz ativa',middle:'voz média',passive:'voz passiva',imperative:'imperativo',indicative:'indicativo',infinitive:'infinitivo',optative:'optativo',participle:'particípio',subjunctive:'subjuntivo',comparative:'comparativo',superlative:'superlativo'
 };
 export function morphologyLabel(features: string[]): string {
-  return [0,7,5,6,1,4,2,3,8].map(i=>features[i]).filter(Boolean).map(value=>labels[value] || value).join(' · ');
+  return [0,9,7,5,6,1,4,2,3,8].map(i=>features[i]).filter(Boolean).map(value=>labels[value] || value).join(' · ');
 }
 @Injectable({providedIn:'root'})
 export class WordFormsService {

@@ -1,3 +1,9 @@
+@if(content.hebrew){
+  <section class="vocab-banner" aria-label="Progresso do vocabulário">
+    <div><h2>Vocabulário aprendido</h2></div>
+    <div class="core-count">{{format(progress.masteredCount())}} <span>/ {{format(content.vocabulary.entries.length)}} verbetes</span></div>
+  </section>
+}@else{
 <section class="vocab-banner">
   <div>
     <div class="eyebrow">SEU NÚCLEO DE LEITURA</div>
@@ -6,27 +12,28 @@
   </div>
   <div class="core-count">{{ progress.coreMastered() }} <span>/ 300 aprendidas</span></div>
 </section>
+}
 <div class="level-summary">
   <div>
     <h2>{{selectedBook()?'Vocabulário de '+selectedBook()!.name:'Seu repertório completo'}}</h2>
-    <p>{{ format(content.vocabulary.entries.length) }} vocábulos · lista independente por frequência, com consulta ao repertório de Porter.</p>
+    <p>{{ format(content.vocabulary.entries.length) }} vocábulos · {{content.hebrew ? "Strong em português, com verbetes de prefixos e sufixos. Na ficha, compare Strong e BDB." : "lista independente por frequência, com consulta ao repertório de Porter."}}</p>
   </div>
-  <button class="text-link" (click)="studyCore()">Estudar os 300<koine-icon name="arrow" [size]="13" /></button>
+  @if(!content.hebrew){<button class="text-link" (click)="studyCore()">Estudar os 300<koine-icon name="arrow" [size]="13" /></button>}
 </div>
 <div class="vocab-book-toolbar">
-  <label class="field">Livro do Novo Testamento<select id="vocab-book" [value]="bookId()" (change)="changeBook($event)" [disabled]="bookVocabulary.loading()||!!bookVocabulary.error()"><option value="">Todos os livros</option>@for(book of bookStats();track book.id){<option [value]="book.id" [selected]="bookId()===book.id">{{book.name}} · faltam {{book.remaining}} de {{book.total}}</option>}</select></label>
+  <label class="field">{{content.hebrew?"Livro da Bíblia Hebraica":"Livro do Novo Testamento"}}<select id="vocab-book" [value]="bookId()" (change)="changeBook($event)" [disabled]="!content.hebrew && (bookVocabulary.loading()||!!bookVocabulary.error())"><option value="">Todos os livros</option>@for(book of bookChoices();track book.id){<option [value]="book.id" [selected]="bookId()===book.id">{{book.name}}@if(bookStats().get(book.id); as stats){ · faltam {{stats.remaining}} de {{stats.total}}}</option>}</select></label>
   @if(bookId()){
     <label class="field">Ordem dos vocábulos<select id="vocab-book-order" [value]="bookOrder()" (change)="changeBookOrder($event)"><option value="frequency">Mais frequentes neste livro</option><option value="appearance">Primeira aparição no livro</option></select></label>
   }
 </div>
-@if(bookVocabulary.loading()){<p role="status">Carregando vocabulário dos livros…</p>}
-@else if(bookVocabulary.error()){<div role="alert"><p>{{bookVocabulary.error()}}</p><button class="button button-outline button-small" (click)="bookVocabulary.load()">Tentar novamente</button></div>}
-@if(selectedBook();as book){<p class="word-mark-help" aria-live="polite">{{book.name}}: {{book.learned}} de {{book.total}} vocábulos já aprendidos; faltam {{book.remaining}}. Cada lema conta uma vez, incluindo nomes próprios. As marcações valem em todos os livros.</p>}
+@if((!content.hebrew || bookId()) && bookVocabulary.loading()){<p role="status">Carregando vocabulário dos livros…</p>}
+@else if((!content.hebrew || bookId()) && bookVocabulary.error()){<div role="alert"><p>{{bookVocabulary.error()}}</p><button class="button button-outline button-small" (click)="bookVocabulary.load()">Tentar novamente</button></div>}
+@if(selectedBook();as book){<p class="word-mark-help" aria-live="polite">{{book.name}}: {{book.learned}} de {{book.total}} vocábulos já aprendidos; faltam {{book.remaining}}. Cada {{content.hebrew?"verbete":"lema"}} conta uma vez, incluindo nomes próprios. As marcações valem em todos os livros.</p>}
 <div class="vocab-toolbar">
   <label class="search-field">
     <koine-icon name="search" [size]="16" />
     <span class="sr-only">Buscar vocábulo ou tradução</span>
-    <input id="vocab-search" type="search" [value]="query()" (input)="changeQuery($event)" placeholder="Buscar em grego ou português, com ou sem acentos…">
+    <input id="vocab-search" type="search" [value]="query()" (input)="changeQuery($event)" placeholder="Buscar em {{content.hebrew?'hebraico':'grego'}} ou português, com ou sem acentos…">
   </label>
   <label>
     <span class="sr-only">Filtrar repertório</span>
@@ -58,11 +65,11 @@
             <span class="word-rank">#{{ rank(word) }}</span>
             @if (word.core300) { <span class="core-badge">Núcleo dos 300</span> }
           </span>
-          <span class="greek" lang="grc">{{ word.lemma }}</span>
+          <span class="greek" [attr.lang]="content.lang" dir="auto">{{ word.lemma }}</span>
           <span class="word-meaning">{{ word.meaning }}</span>
           @if(word.glossStatus==='draft'){<span class="gloss-draft">Glosa em revisão</span>}
           <span class="word-bottom">
-            <span>{{ word.pos }} · @if(selectedBook()){{{format(bookOccurrences().get(word.id)||0)}} neste livro · {{format(word.frequency)}} no NT}@else{{{format(word.frequency)}} ocorr.}</span>
+            <span>{{ word.pos }} · @if(selectedBook()){{{format(bookOccurrences().get(word.id)||0)}} neste livro · {{format(word.frequency)}} {{content.hebrew?"no WLC":"no NT"}}}@else{{{format(word.frequency)}} ocorr.}</span>
             <span class="word-state" [attr.aria-label]="successfulDays(word) + ' de 3 dias com acertos'">
               @for (day of days; track day) { <i [class.filled]="successfulDays(word) > day"></i> }
             </span>

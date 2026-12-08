@@ -21,7 +21,7 @@ export class StudySessionComponent {
   readonly areas = AREAS;
   readonly levels = LEVELS;
   readonly progress = inject(ProgressService);
-  private readonly content = inject(ContentService);
+  readonly content = inject(ContentService);
   readonly back = computed(() => !!this.study.session()?.answered && !this.study.session()?.cardFront);
   readonly currentWord = computed(() => {
     const question = this.study.current();

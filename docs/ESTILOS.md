@@ -75,3 +75,5 @@ npm run check
 ```
 
 Confira também o elemento nos dois temas e em uma largura de celular. Testes automatizados verificam os estados e as interações; a conferência visual detecta problemas de espaçamento e contraste.
+
+A escala de marca, navegação e títulos está em `src/styles/tokens.css`. Ao acrescentar fontes às formações, atualize a seção correspondente em `src/app/features/about/about.component.html` e os créditos de terceiros quando aplicável. As referências específicas de cada aula continuam junto ao conteúdo.
