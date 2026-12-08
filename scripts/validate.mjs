@@ -1,7 +1,7 @@
 import {readFileSync,existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const root=new URL('../',import.meta.url);
-const lessons=['morphology','syntax','vocabulary-lessons','semantics'].flatMap(name=>JSON.parse(readFileSync(new URL(`data/${name}.json`,root),'utf8')));
+const lessons=['morphology','syntax','vocabulary','semantics'].flatMap(name=>JSON.parse(readFileSync(new URL(`data/greek/lessons/${name}.json`,root),'utf8')));
 const ids=new Set(),qids=new Set(),counts={};
 function validateSection(section,readingId){
  assert(section.heading&&section.body,readingId);
@@ -62,7 +62,7 @@ for(const style of build.styles)checkRuntimeFile(new URL(style,root));
 for(const asset of build.assets){assert(!/tmp|node_modules|\.git(?:\/|$)/u.test(asset.input),'Private directory in build assets');assert(existsSync(new URL(asset.input+'/',root)),asset.input);}
 console.log(JSON.stringify(Object.fromEntries(Object.entries(counts).map(([a,c])=>[a,{lessons:c.lessons,questions:c.questions}]))));
 console.log(`${lessons.length} lessons and ${qids.size} questions validated.`);
-const articles=['articles-morphology','articles-syntax','articles-vocabulary','articles-semantics'].flatMap(name=>JSON.parse(readFileSync(new URL(`data/${name}.json`,root),'utf8')));
+const articles=['morphology','syntax','vocabulary','semantics'].flatMap(name=>JSON.parse(readFileSync(new URL(`data/greek/articles/${name}.json`,root),'utf8')));
 const covered=new Set();
 for(const article of articles){
  assert(!ids.has(article.id),`Duplicate reading ${article.id}`);ids.add(article.id);

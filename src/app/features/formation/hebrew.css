@@ -1,0 +1,20 @@
+.entry-link {text-decoration:underline;}
+.tools, .pages { display:flex; flex-wrap:wrap; gap:1rem; align-items:end; margin-block:1.5rem; }
+label { display:grid; gap:.4rem; }
+input,select { background:var(--paper); color:var(--ink); border:1px solid var(--line); padding:.6rem; max-width:100%; }
+h1 { margin-block:.5rem 1rem; } .hint { color:var(--muted); }
+.hebrew-word { font-family:serif; font-size:1.85rem; line-height:1.55; }
+.passage { max-width:48rem; margin-inline:auto; }
+.verse { font-family:serif; font-size:clamp(1.5rem, 3vw, 2rem); line-height:2.15; margin-block:.65rem; }
+.verse sup { font: .8rem sans-serif; color:var(--muted); margin-inline-end:.6rem; }
+.verse button { font:inherit; padding:0; color:inherit; background:transparent; border:none; cursor:pointer; }
+.verse button:hover,.verse button:focus-visible { text-decoration:underline; }
+.verse button.learned { text-decoration:underline dotted; text-underline-offset:.25em; }
+.lookup h3 { margin-block:.5rem; }
+.verse.cited {border-inline-start:3px solid currentColor;padding-inline-start:.65rem;}
+
+.morphology-parts { list-style:none; margin:1rem 0; padding:0; }
+.morphology-parts li { border-block-start:1px solid var(--line); padding-block:.75rem; overflow-wrap:anywhere; }
+.part-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem 1rem; }
+.part-heading span, .lookup small { color:var(--muted); }
+.morphology-parts summary { cursor:pointer; }

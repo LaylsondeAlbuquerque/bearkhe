@@ -1,0 +1,45 @@
+<div class="study-landing">
+  <section class="study-start">
+    <div class="study-glyph" [attr.lang]="content.lang">{{ content.hebrew ? 'מִלָּה' : vocabulary() ? 'λέξις' : area() === 'morphology' ? 'λύω' : area() === 'semantics' ? 'σῆμα' : 'σύν' }}</div>
+    <span class="eyebrow">@if (!vocabulary()) {{{ levels[progress.level(area())] }} · }{{ flash() ? 'Reconhecer e recordar' : 'Aplicar o que você aprendeu' }}</span>
+    <h2 class="study-heading">{{ title() }}</h2>
+    <p>{{ description() }}</p>
+    <div class="study-settings">
+      <label class="field">Tamanho da sessão<select id="session-size" [value]="size()" (change)="size.set(+$any($event.target).value)"><option value="5">5 {{ flash() ? 'cartões' : 'exercícios' }}</option><option value="10">10 {{ flash() ? 'cartões' : 'exercícios' }}</option><option value="20">20 {{ flash() ? 'cartões' : 'exercícios' }}</option>@if(flash()){<option value="30">30 cartões</option><option value="40">40 cartões</option><option value="0">Todos os cartões do filtro</option>}</select></label>
+      @if (vocabulary()) {
+        <label class="field">Vocabulário<select id="session-filter" [value]="filter()" (change)="filter.set(value($event))">
+          <option value="all">{{content.hebrew?"Toda a Bíblia Hebraica":"Todo o Novo Testamento"}}</option><option value="book">Vocabulário de um livro</option><option value="frequent">Mais frequentes</option>
+        </select></label>
+        <label class="field">Estado de aprendizado<select id="session-state" [value]="wordState()" (change)="wordState.set(value($event))">
+          <option value="all">Todas</option><option value="unlearned">Ainda não aprendidas</option><option value="mastered">Já aprendidas</option><option value="marked">Marcadas para revisar</option><option value="due">Revisões de hoje</option><option value="new">Ainda não praticadas</option>
+        </select></label>
+        @if(filter()==='frequent'){
+          <label class="field">Faixa de frequência<select id="session-frequency" [value]="topAmount()" (change)="topAmount.set(+$any($event.target).value)">@for(amount of frequencyGroups;track amount){<option [value]="amount">{{amount}} mais frequentes {{content.hebrew?"no WLC":"no NT"}}</option>}</select></label>
+        }
+        @if(filter()==='all'||filter()==='book'){
+          <label class="field">{{content.hebrew?"Livro da Bíblia Hebraica":"Livro do Novo Testamento"}}<select id="session-book" [value]="filter()==='book'?bookId():''" (change)="selectBook($event)" [disabled]="!content.hebrew && (bookVocabulary.loading()||!!bookVocabulary.error())"><option value="">Todos os livros</option>@for(book of bookChoices();track book.id){<option [value]="book.id" [selected]="filter()==='book'&&bookId()===book.id">{{book.name}}@if(bookStats().get(book.id); as stats){ · faltam {{stats.remaining}} de {{stats.total}}}</option>}</select></label>
+          @if((!content.hebrew || filter()==='book') && bookVocabulary.loading()){<p role="status">Carregando vocabulário dos livros…</p>}
+          @else if((!content.hebrew || filter()==='book') && bookVocabulary.error()){<div role="alert"><p>{{bookVocabulary.error()}}</p><button class="button button-outline" (click)="bookVocabulary.load()">Tentar novamente</button></div>}
+          @if(filter()==='book'&&selectedBook()){
+            <label class="field">Ordem dos vocábulos<select id="session-book-order" [value]="bookOrder()" (change)="bookOrder.set($any(value($event)))"><option value="frequency">Mais frequentes neste livro</option><option value="appearance">Primeira aparição no livro</option></select></label>
+          }
+        }
+      } @else {
+        <label class="field">Assunto<select id="session-lesson" [value]="lessonId()" (change)="lessonId.set(value($event))">
+          <option value="">Todos os assuntos deste nível</option>@for (lesson of lessons(); track lesson.id) {<option [value]="lesson.id">{{ lesson.title }}</option>}
+        </select></label>
+      }
+    </div>
+    @if (vocabulary()) {
+      @if(filter()==='book'&&selectedBook();as book){<div class="notice book-vocabulary-progress" aria-live="polite"><strong>{{book.name}}: faltam {{book.remaining}} vocábulos para aprender.</strong><br>{{book.learned}} de {{book.total}} já aprendidos. Cada lema conta uma vez, incluindo nomes próprios; formas flexionadas não contam como vocábulos novos.<br>Para avançar pela ordem escolhida, selecione “Ainda não aprendidas”. As palavras aprendidas em outros livros também contam aqui.</div>}
+      <p class="study-selection-note">O tamanho da sessão define quantos {{ flash() ? 'cartões' : 'exercícios' }} você fará. O filtro de aprendizado pode ser combinado com qualquer conjunto. Suas marcações valem para a próxima sessão.</p>
+    }
+    @if (area() === 'semantics') {<p class="study-selection-note">Use também as oficinas das aulas para redigir suas próprias análises. Acertar uma questão objetiva não substitui justificar uma interpretação com fontes e evidências.</p>}
+    <button class="button button-primary" (click)="start()" [disabled]="vocabulary()&&filter()==='book'&&(!selectedBook()||bookVocabulary.loading()||!!bookVocabulary.error())">Começar sessão<koine-icon name="arrow" [size]="15" /></button>
+    @if(flash()){<p class="study-selection-note">Os cartões são embaralhados a cada sessão e ao refazer.@if(vocabulary()){ A ordem por livro define quais vocábulos entram na sessão; a apresentação dos cartões é aleatória.}</p>}
+  </section>
+  <aside class="study-tips"><span class="eyebrow">Um jeito de estudar melhor</span>
+    @for (tip of tips(); track $index; let i = $index) {<div class="tip-row"><span class="tip-num">0{{ i + 1 }}</span><div><strong>{{ tip.title }}</strong>{{ tip.text }}</div></div>}
+    <div class="notice">{{ vocabulary() ? 'As glossas são apoios de memória. O contexto da passagem determina a tradução adequada.' : count() + ' exercícios disponíveis neste nível. As sessões priorizam perguntas ainda não vistas e alternam os assuntos.' }}</div>
+  </aside>
+</div>

@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 import {createCatalog} from '../catalog.js';
 import {normalize, reviewAnswer, isDue, isMastered} from '../core.js';
 
-const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
-const lessons = ['morphology', 'syntax', 'vocabulary-lessons', 'semantics'].flatMap(read);
-const articles = ['articles-morphology', 'articles-syntax', 'articles-vocabulary', 'articles-semantics'].flatMap(read);
-const words = read('vocabulary').entries;
+const read = name => JSON.parse(readFileSync(new URL(`../data/greek/${name}.json`, import.meta.url)));
+const lessons = ['morphology', 'syntax', 'vocabulary', 'semantics'].flatMap(name => read(`lessons/${name}`));
+const articles = ['articles/morphology', 'articles/syntax', 'articles/vocabulary', 'articles/semantics'].flatMap(read);
+const words = read('vocabulary/entries').entries;
 const catalog = createCatalog(lessons, articles, words);
 
 test('semantics offers a complete progression with deeper reading and varied practice in every module', () => {

@@ -1,4 +1,4 @@
-import type {Progress, Review, Word, Question} from './src/app/models';
+import type {Progress, Review, Word, Question} from './src/app/content/models';
 export function normalize(value:unknown):string;
 export function shuffle<T>(items:readonly T[],random?:()=>number):T[];
 export function shufflePairOrder(count:number,random?:()=>number):number[];

@@ -72,10 +72,6 @@
   border-color: #b7d4f8;
 }
 
-.level-no {
-  place-items: center;
-}
-
 .tabs {
   display: flex;
   align-items: center;
@@ -635,7 +631,7 @@ html[data-theme="dark"] :is(.course-label,.continue-bottom>span,.formation-statu
   color: #a0b1c7;
 }
 
-html[data-theme="dark"] :is(.formation-footer,.discovery-meta,.summary-link,.lesson-row+.lesson-row,.page-footer) {
+html[data-theme="dark"] :is(.formation-footer,.discovery-meta,.summary-link,.lesson-row+.lesson-row) {
   border-color: var(--line);
 }
 
@@ -985,7 +981,7 @@ html[data-theme] .syntax .formation-heading-icon {
 }
 
 html[data-theme] .formation-heading h1 {
-  font-size: 38px;
+  font-size: var(--type-title);
   font-weight: 400;
 }
 
@@ -1019,20 +1015,6 @@ html[data-theme] .level-button.active {
   color: var(--ink);
   background: transparent;
   font-weight: 400;
-}
-
-html[data-theme] .level-no,
-html[data-theme] .level-button.active .level-no {
-  display: inline;
-  background: transparent;
-  color: inherit;
-  border: 0;
-  border-radius: 0;
-  width: auto;
-  height: auto;
-  line-height: inherit;
-  font-size: inherit;
-  box-shadow: none;
 }
 
 html[data-theme] .tabs {
@@ -1094,9 +1076,9 @@ html[data-theme] .lesson-step.done {
 }
 
 html[data-theme] .lesson-row h3 {
-  font-family: var(--sans);
-  font-size: 15px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-size: var(--type-subhead);
+  font-weight: 400;
 }
 
 html[data-theme] .lesson-row-actions .text-link {
@@ -1110,7 +1092,7 @@ html[data-theme] .article-card {
 
 html[data-theme] .article-card h3 {
   font-family: var(--display);
-  font-size: 24px;
+  font-size: var(--type-subhead);
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -1132,7 +1114,7 @@ html[data-theme] .article-layout>article {
 
 html[data-theme] .article-head h1 {
   font-family: var(--display);
-  font-size: 36px;
+  font-size: var(--type-title);
   line-height: 1.35;
   font-weight: 400;
   letter-spacing: 0;
@@ -1140,7 +1122,7 @@ html[data-theme] .article-head h1 {
 
 html[data-theme] .article-section h2 {
   font-family: var(--display);
-  font-size: 26px;
+  font-size: var(--type-section);
   line-height: 1.5;
   font-weight: 400;
   letter-spacing: 0;
@@ -1219,7 +1201,7 @@ html[data-theme] .references h3 {
   }
 
   html[data-theme] .formation-heading h1 {
-    font-size: 32px;
+    font-size: var(--type-title);
   }
 
   html[data-theme] .formation-heading-icon {
@@ -1264,11 +1246,11 @@ html[data-theme] .references h3 {
   }
 
   html[data-theme] .article-head h1 {
-    font-size: 29px;
+    font-size: var(--type-title);
   }
 
   html[data-theme] .article-section h2 {
-    font-size: 23px;
+    font-size: var(--type-section);
   }
 
   html[data-theme] .article-section p {

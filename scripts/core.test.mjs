@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {reviewAnswer,isMastered,isDue,validProgress,vocabularyQuestion,selectWords,meaningsOverlap,coverage,selectStudyQuestions,shufflePairOrder} from '../core.js';
-const words=JSON.parse(readFileSync(new URL('../data/vocabulary.json',import.meta.url))).entries;
+const words=JSON.parse(readFileSync(new URL('../data/greek/vocabulary/entries.json',import.meta.url))).entries;
 const blank=()=>({version:1,levels:{morphology:0,syntax:0,vocabulary:0},lessons:{},vocab:{},answers:{},sessions:0});
 
 test('due and never-practiced learning states intersect frequency groups without duplicate scope options',()=>{

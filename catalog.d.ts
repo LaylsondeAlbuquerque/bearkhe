@@ -1,4 +1,4 @@
-import type {Area,Lesson,Article,Word,Review} from './src/app/models';
+import type {Area,Lesson,Article,Word,Review} from './src/app/content/models';
 export interface Catalog {
  lessonById:Map<string,Lesson>;articleById:Map<string,Article>;wordById:Map<string,Word>;
  lessonsFor(area:Area,level?:number|null):Lesson[];articlesFor(area:Area,level?:number|null):Article[];

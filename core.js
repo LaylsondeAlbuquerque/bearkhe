@@ -1,4 +1,4 @@
-export const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
+export const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1-\u05c2\u05c4-\u05c5\u05c7]/g, '').toLowerCase().replace(/ς/g, 'σ');
 export function shuffle(items, random = Math.random) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [result[i], result[j]] = [result[j], result[i]]; }
@@ -73,7 +73,7 @@ export function vocabularyQuestion(word, entries, random = Math.random, reverse 
   }
   const correct=reverse?word.lemma:word.meaning;
   const options=shuffle([correct,...distractors.slice(0,3).map(x=>reverse?x.lemma:x.meaning)],random);
-  return { id:`${reverse?'reverse':'word'}-${word.id}`,kind:'choice',wordId:word.id,greek:reverse?null:word.lemma,stimulus:reverse?word.meaning:null,optionsLang:reverse?'grc':null,audio:word.audio||null,prompt:reverse?'Qual palavra grega corresponde ao sentido apresentado em português?':'',options,answer:options.indexOf(correct),explanation:`${word.lemma}: ${word.meaning}. Classe: ${word.pos}. Estes são sentidos de referência para memorizar; a tradução de uma passagem depende do contexto.${word.glossStatus==='draft'?' Glosa do repertório ampliado em revisão lexical.':''}`,label:word.core300?'Núcleo dos 300':'Vocabulário',wordIds:[word.id] };
+  return { id:`${reverse?'reverse':'word'}-${word.id}`,kind:'choice',wordId:word.id,greek:reverse?null:word.lemma,stimulus:reverse?word.meaning:null,optionsLang:reverse?'grc':null,audio:word.audio||null,prompt:reverse?'Qual palavra corresponde ao sentido apresentado em português?':'',options,answer:options.indexOf(correct),explanation:`${word.lemma}: ${word.meaning}. Classe: ${word.pos}. Estes são sentidos de referência para memorizar; a tradução de uma passagem depende do contexto.${word.glossStatus==='draft'?' Glosa do repertório ampliado em revisão lexical.':''}`,label:word.core300?'Núcleo dos 300':'Vocabulário',wordIds:[word.id] };
 }
 export function selectWords(entries, reviews, {limit=10, filter='all',state='all',day=localDate(),random=Math.random,recent=[]}={}) {
   const frequencyGroup=/^top-(10|50|100|200|300)$/.exec(filter);

@@ -2,7 +2,7 @@
 
 Aplicação Angular em português, compilada para hospedagem estática no GitHub Pages em subdiretório. As bases protegidas ficam fora do repositório. Artigos e exercícios têm redação original; referências bibliográficas não significam reprodução nem endosso.
 
-Cada arquivo data/morphology.json, data/syntax.json, data/vocabulary-lessons.json e data/semantics.json contém uma lista de lições:
+Cada arquivo data/greek/lessons/morphology.json, data/greek/lessons/syntax.json, data/greek/lessons/vocabulary.json e data/greek/lessons/semantics.json contém uma lista de lições:
 
 ```json
 {"id":"m-alphabet","area":"morphology","level":0,"order":1,"title":"Alfabeto grego","summary":"Descrição breve.","minutes":8,"objectives":["Objetivo"],"sections":[{"heading":"Título","body":"Texto em português. Parágrafos separados por \\n\\n.","table":{"headers":["Forma","Análise"],"rows":[["λόγος","nominativo singular"]]}}],"examples":[{"greek":"ὁ λόγος","translation":"a palavra","note":"Comentário próprio; exemplo didático."}],"questions":[{"id":"m-alphabet-1","kind":"choice","prompt":"Qual é a resposta?","greek":"λόγος","options":["Alternativa correta","Outra","Outra ainda"],"answer":0,"explanation":"Explicação didática do gabarito."}],"references":["Porter, Reed e O’Donnell, Fundamentals of New Testament Greek: seção sobre o assunto (síntese didática original)."]}
@@ -53,7 +53,7 @@ As referências de aprofundamentos aceitam `{ "title": "Título da fonte", "url"
 
 ## Verificar e publicar
 
-Depois de alterar os dados, execute `npm run check`. Os assets públicos são declarados em `angular.json`. O workflow de Pages compila a aplicação e publica apenas `dist/koine/browser`; os PDFs e a pasta privada `tmp/` não participam do build.
+Depois de alterar os dados, execute `npm run check`. Os assets públicos são declarados em `angular.json`. O workflow de Pages compila a aplicação e publica apenas `dist/bearkhe/browser`; os PDFs e a pasta privada `tmp/` não participam do build.
 
 
 ## Semântica e aplicações exegéticas

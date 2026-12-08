@@ -4,7 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-BUILD = (Path(__file__).resolve().parents[1] / 'dist/koine/browser').resolve()
+BUILD = (Path(__file__).resolve().parents[1] / 'dist/bearkhe/browser').resolve()
 
 class BuiltSiteHandler(SimpleHTTPRequestHandler):
     def allowed_path(self, value):
@@ -12,7 +12,7 @@ class BuiltSiteHandler(SimpleHTTPRequestHandler):
             path = unquote(urlsplit(value).path, errors='strict')
         except (ValueError, UnicodeError):
             return None
-        prefix = '/koine-estudos/'
+        prefix = '/bearkhe/'
         if not path.startswith(prefix):
             return None
         name = path[len(prefix):] or 'index.html'
@@ -39,7 +39,7 @@ def main():
     if not BUILD.joinpath('index.html').is_file():
         parser.error('Run npm run build:pages first.')
     with ThreadingHTTPServer(('127.0.0.1', args.port), BuiltSiteHandler) as server:
-        print(f'Angular preview: http://127.0.0.1:{server.server_port}/koine-estudos/', flush=True)
+        print(f'Angular preview: http://127.0.0.1:{server.server_port}/bearkhe/', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

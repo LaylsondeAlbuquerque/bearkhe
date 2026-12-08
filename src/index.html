@@ -9,13 +9,13 @@
   <script>
     try { const saved=localStorage.getItem('koine-theme-v1'); const theme=saved==='dark'?'dark':'light'; document.documentElement.dataset.theme=theme; document.querySelector('meta[name="theme-color"]').setAttribute('content',theme==='dark'?'#000000':'#fdfbf7'); } catch {}
   </script>
-  <meta name="description" content="Um espaço aberto para aprender grego koiné: morfologia, sintaxe, vocabulário e semântica, do alfabeto à exegese do Novo Testamento.">
-  <title>Koiné — formações em grego do Novo Testamento</title>
+  <meta name="description" content="Estude as línguas da Bíblia no Bearkhe. Escolha Bereshit para hebraico bíblico ou Enarkhe para grego koiné.">
+  <title>Bearkhe</title>
+  <link rel="canonical" href="https://laylsondealbuquerque.github.io/bearkhe/">
   <link rel="icon" href="./assets/favicon.svg?v=2" type="image/svg+xml">
 </head>
 <body>
-  
-  <koine-app id="app"><main class="loading"><span class="brand-mark">κ.</span><p>Abrindo seu espaço de estudo…</p></main></koine-app>
+  <koine-app id="app"></koine-app>
   <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
   <noscript><p>Ative o JavaScript para usar os exercícios e salvar seu progresso neste navegador.</p></noscript>
 </body>
