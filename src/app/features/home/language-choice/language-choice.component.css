@@ -113,14 +113,14 @@ dialog::backdrop{background:rgb(0 0 0/.42)}
  .pairs::after{left:50%;transition:none}
  .choice{justify-content:center}
  .choice .identity{position:static;transform:none;display:flex;flex-direction:column;gap:.625rem}
- .choice .original,.choice .latin-name{clip-path:none}
+ .choice .original{clip-path:none}
+ .choice .latin-name{display:none}
  .choice .extension{width:var(--native-extension)}
  .choice .course small{opacity:1}
  .field-hebrew{clip-path:inset(0 calc(50% + .55rem) 0 0)}
  .field-greek{clip-path:inset(0 0 0 calc(50% + .55rem))}
  .course{position:relative;text-align:center}
  .hebrew small{transform:none}
- .hebrew .latin-name{text-align:center;transform:none}
  /* A legenda pode quebrar em duas linhas em apenas um idioma. */
  .course small{position:static;margin-top:.35rem;white-space:normal;line-height:1.45;min-block-size:2lh}
  #panel-hint{display:none}

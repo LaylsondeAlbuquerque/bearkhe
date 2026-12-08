@@ -56,7 +56,7 @@ function checkRuntimeFile(file){
 }
 checkRuntimeFile(new URL('src/index.html',root));
 const angular=JSON.parse(readFileSync(new URL('angular.json',root),'utf8'));
-const build=angular.projects.koine.architect.build.options;
+const build=angular.projects.bearkhe.architect.build.options;
 assert.equal(build.browser,'src/main.ts');
 for(const style of build.styles)checkRuntimeFile(new URL(style,root));
 for(const asset of build.assets){assert(!/tmp|node_modules|\.git(?:\/|$)/u.test(asset.input),'Private directory in build assets');assert(existsSync(new URL(asset.input+'/',root)),asset.input);}
