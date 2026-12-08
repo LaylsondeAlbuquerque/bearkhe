@@ -906,6 +906,7 @@ html[data-theme] :is(.site-header .main-nav, .mast nav) a {
   text-underline-offset: .14em;
 }
 html[data-theme] :is(.site-header .main-nav, .mast nav) a[aria-current] {
+  text-underline-offset: .14em;
   text-decoration-color: var(--header-active);
 }
 html[data-theme] :is(.site-header .main-nav, .mast nav) a:focus-visible {

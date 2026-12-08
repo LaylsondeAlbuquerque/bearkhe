@@ -8,7 +8,7 @@
 .brand{font-size:var(--type-brand);letter-spacing:-.055em;justify-self:start;text-decoration:none}
 .mast nav,.tools{display:flex;align-items:center}
 .mast nav{width:max-content;gap:clamp(.8rem,1.65vw,1.875rem)}
-.mast nav a{position:relative;display:inline-flex;align-items:center;min-height:44px;padding-block:.375rem;font-size:var(--type-nav);text-decoration:none;white-space:nowrap}
+.mast nav a{position:relative;display:inline-flex;align-items:center;min-height:44px;padding-block:.375rem;font-size:var(--type-nav);white-space:nowrap}
 .tools{justify-self:end}
 .tools button,.tool-panel button{background:transparent;color:var(--logo-ink);border:0;display:grid;place-items:center;cursor:pointer;width:var(--header-target);height:var(--header-target);padding:0}
 .tools svg{width:var(--header-icon);height:var(--header-icon)}
