@@ -256,10 +256,6 @@ html[data-theme] .quick-card.vocabulary .quick-icon {
   color: var(--purple);
 }
 
-html[data-theme] .formation-heading.vocabulary {
-  border-color: var(--purple);
-}
-
 html[data-theme] :is(.formation-heading-icon,.syntax .formation-heading-icon,.vocabulary .formation-heading-icon) {
   width: 56px;
   height: 56px;

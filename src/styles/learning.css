@@ -966,14 +966,10 @@ html[data-theme] :is(.text-link,.back-link,.summary-link,.references a,.article-
 html[data-theme] .formation-heading {
   background: transparent;
   border: 0;
-  border-bottom: 2px solid var(--green);
-  padding: 24px 24px 32px;
+  border-bottom: 2px solid var(--blue);
+  padding: 24px 0 32px;
   margin-bottom: 32px;
   gap: 24px;
-}
-
-html[data-theme] .formation-heading.syntax {
-  border-color: var(--blue);
 }
 
 html[data-theme] .syntax .formation-heading-icon {
@@ -992,8 +988,7 @@ html[data-theme] .formation-heading .eyebrow {
 html[data-theme] .level-bar {
   background: transparent;
   border: 0;
-  border-bottom: var(--ui-line-width) solid var(--line);
-  padding: 20px 24px 24px;
+  padding: 12px 0 18px;
 }
 
 html[data-theme] .level-button {
@@ -1006,12 +1001,12 @@ html[data-theme] .level-button {
 }
 
 html[data-theme] .level-button:hover {
-  background: var(--soft);
   color: var(--ink);
+  border-bottom-color: var(--green);
 }
 
 html[data-theme] .level-button.active {
-  border-bottom-color: var(--rule-orange);
+  border-bottom-color: var(--rule-green);
   color: var(--ink);
   background: transparent;
   font-weight: 400;
@@ -1044,13 +1039,14 @@ html[data-theme] .level-summary h2 {
 html[data-theme] .lesson-list {
   background: transparent;
   border: 0;
-  border-top: var(--ui-line-width) solid var(--line);
+  border-top: var(--ui-line-width) solid var(--rule-green);
+  overflow: visible;
 }
 
 html[data-theme] .lesson-row {
-  padding: 28px 24px;
-  gap: 24px;
-  border-bottom: var(--ui-line-width) solid var(--line);
+  padding: 24px 0;
+  gap: clamp(12px, 2vw, 24px);
+  border-bottom: var(--ui-line-width) solid var(--rule-green);
   background: transparent;
 }
 
@@ -1058,14 +1054,10 @@ html[data-theme] .lesson-row+.lesson-row {
   border-top: 0;
 }
 
-html[data-theme] .lesson-row:hover {
-  background: var(--soft);
-}
-
 html[data-theme] .lesson-step {
-  border: var(--ui-line-width) solid var(--blue);
+  border: 0;
   background: transparent;
-  color: var(--blue);
+  color: var(--purple);
   border-radius: 0;
 }
 
@@ -1134,7 +1126,7 @@ html[data-theme] .article-section p {
 }
 
 html[data-theme] .article-aside {
-  background: var(--soft);
+  background: var(--paper);
   border: var(--ui-line-width) dashed var(--purple);
   box-shadow: none;
   border-radius: 0;
@@ -1355,10 +1347,6 @@ html[data-theme] .quick-card.semantics .quick-icon {
   color: var(--orange);
 }
 
-html[data-theme] .formation-heading.semantics {
-  border-color: var(--orange);
-}
-
 html[data-theme] .course-guide {
   margin: 0 24px 32px;
   font-size: 14px;
@@ -1451,4 +1439,30 @@ html[data-theme] .course-guide {
 
 .reading-aside-heading {
   margin-top: 14px;
+}
+
+/* Ações junto às aulas seguem a mesma cor dos modos de estudo. */
+html[data-theme] .lesson-row-actions { gap: 6px; }
+.lesson-action-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--purple);
+  text-decoration: none;
+}
+html[data-theme] .lesson-row-actions .lesson-study-link {
+  background: transparent;
+  border: var(--ui-line-width) dashed var(--purple);
+  color: var(--purple);
+  margin-inline-start: 8px;
+}
+html[data-theme] .lesson-row-actions .lesson-study-link:hover { border-style: solid; }
+@media (min-width: 701px) {
+  html[data-theme] .lesson-row { grid-template-columns: 3.75rem minmax(0, 1fr) auto; }
+}
+@media (max-width: 700px) {
+  html[data-theme] .lesson-row { padding-inline: 0; }
+  html[data-theme] .lesson-row-actions { justify-content: end; }
 }

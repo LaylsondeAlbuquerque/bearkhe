@@ -639,3 +639,22 @@ html[data-theme] :is(.formation-card,.quick-card,.discovery-card,.article-card,.
 html[data-theme] :is(.formation-body>p,.course-meta,.formation-progress-label,.quick-card small,.discovery-card>p,.discovery-meta,.formation-heading p,.formation-info,.lesson-row p,.lesson-row-meta,.summary-line,.vocab-banner p,.word-meaning) {
   color: var(--muted);
 }
+
+.control-tooltip {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  width: max-content;
+  max-width: min(16rem, 70vw);
+  padding: .25rem .45rem;
+  border-radius: .2rem;
+  background: #000;
+  color: #fff;
+  border: 1px solid #707070;
+  font: 600 .75rem/1.35 var(--sans);
+  pointer-events: none;
+  visibility: hidden;
+}
+:focus-visible > .control-tooltip { visibility: visible; }
+@media (hover: hover) { :hover > .control-tooltip { visibility: visible; } }

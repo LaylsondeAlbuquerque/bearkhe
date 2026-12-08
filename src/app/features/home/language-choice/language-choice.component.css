@@ -1,18 +1,14 @@
 :host{display:block;color:var(--ink);background:var(--paper)}
 .portal{--content-width:calc(100% - 2 * var(--rule-overhang))}
 .mast,#sobre,.portal-footer{width:var(--rule-width);margin-inline:auto}
-.mast{position:relative}
-.mast::after,.project-subtitle::after{content:"";display:block;height:2px;background:var(--yellow);mask:url('../../../../../assets/bearkhe/nav-rule.svg') center/100% 2px no-repeat}
-.mast-inner{min-height:var(--header-height);max-width:var(--content-width);margin-inline:auto;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);align-items:center;gap:var(--header-gap)}
+.mast{position:relative;width:100%;background:var(--header-bg)}
+.project-subtitle::after{content:"";display:block;height:2px;background:var(--yellow);mask:url('../../../../../assets/bearkhe/nav-rule.svg') center/100% 2px no-repeat}
+.mast-inner{min-height:var(--header-height);width:var(--header-frame);margin-inline:auto;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);align-items:center;gap:var(--header-gap)}
 .brand,.mast nav a,.section-title,.course,.tool-panel h2{font-family:var(--display);font-weight:400;color:var(--logo-ink)}
 .brand{font-size:var(--type-brand);letter-spacing:-.055em;justify-self:start;text-decoration:none}
 .mast nav,.tools{display:flex;align-items:center}
-.mast nav{width:max-content;gap:clamp(1rem,2.36vw,2.125rem)}
+.mast nav{width:max-content;gap:clamp(.8rem,1.65vw,1.875rem)}
 .mast nav a{position:relative;display:inline-flex;align-items:center;min-height:44px;padding-block:.375rem;font-size:var(--type-nav);text-decoration:none;white-space:nowrap}
-.mast nav a::before,.mast nav a::after{content:"";position:absolute;inset-inline:0;height:4px;opacity:0}
-.mast nav a::before{top:0;background:var(--rule-green);mask:url('../../../../../assets/bearkhe/hover-rule.svg') center/100% 100% no-repeat}
-.mast nav a::after{bottom:0;background:var(--rule-orange);mask:url('../../../../../assets/bearkhe/active-rule.svg') center/100% 100% no-repeat}
-.mast nav a[aria-current]::after,.mast nav a:is(:hover,:focus-visible)::before{opacity:1}
 .tools{justify-self:end}
 .tools button,.tool-panel button{background:transparent;color:var(--logo-ink);border:0;display:grid;place-items:center;cursor:pointer;width:var(--header-target);height:var(--header-target);padding:0}
 .tools svg{width:var(--header-icon);height:var(--header-icon)}

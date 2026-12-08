@@ -38,7 +38,7 @@ html[data-theme=light] {
   --navy: var(--ink);
   --lime: #f6edb8;
   --orange: #b84205;
-  --soft: #f3f0e5;
+  --soft: var(--paper);
   --red: #e7000b;
   --sans: BeVietnam,DidotGreek,Arial,sans-serif;
   --serif: var(--sans);

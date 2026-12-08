@@ -36,7 +36,7 @@
 }
 
 .study-rail-label {
-  @apply tw:absolute tw:px-2 tw:py-1 tw:rounded tw:bg-content tw:text-canvas tw:text-xs tw:font-semibold tw:leading-normal tw:whitespace-nowrap tw:opacity-0 tw:invisible tw:pointer-events-none;
+  @apply tw:absolute tw:px-2 tw:py-1 tw:rounded tw:bg-black tw:text-white tw:text-xs tw:font-semibold tw:leading-normal tw:whitespace-nowrap tw:opacity-0 tw:invisible tw:pointer-events-none;
 
   right: calc(100% + 12px);
   transition: opacity 150ms ease, visibility 150ms ease;
@@ -71,7 +71,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: clamp(8px, 1.25vh, 16px);
   padding: 4px 0;
   z-index: 20;
 }

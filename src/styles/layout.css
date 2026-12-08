@@ -889,3 +889,30 @@ html[data-theme] .page-footer.footer-rule {
   width:var(--rule-width);
   padding-inline:var(--rule-overhang);
 }
+
+@media (min-width: 901px) {
+  html[data-theme] .site-header .header-inner {
+    width: var(--site-frame-width);
+    gap: clamp(.75rem, 1.5vw, 1.625rem);
+  }
+  html[data-theme] .site-header .main-nav { gap: clamp(.8rem, 1.65vw, 1.875rem); }
+  html[data-theme] .site-header .main-nav a { font-size: clamp(.9rem, 1.25vw, 1.375rem); }
+}
+
+/* O portal e as formações usam as marcas de navegação do Enarkhe. */
+html[data-theme] :is(.site-header .main-nav, .mast nav) a {
+  border-block-start: 2px solid transparent;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: .14em;
+}
+html[data-theme] :is(.site-header .main-nav, .mast nav) a[aria-current] {
+  text-decoration-color: var(--header-active);
+}
+html[data-theme] :is(.site-header .main-nav, .mast nav) a:focus-visible {
+  border-block-start-color: var(--header-green);
+}
+@media (hover: hover) {
+  html[data-theme] :is(.site-header .main-nav, .mast nav) a:hover {
+    border-block-start-color: var(--header-green);
+  }
+}

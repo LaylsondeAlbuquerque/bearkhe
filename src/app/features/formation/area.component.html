@@ -1,5 +1,4 @@
 <header [class]="'formation-heading ' + area()">
-  <div class="formation-heading-icon"></div>
   <div><div class="eyebrow">FORMAÇÃO · {{ content.hebrew ? "HEBRAICO BÍBLICO" : "GREGO KOINÉ" }}</div><h1>{{ areas[area()].name }}</h1><p>{{ areas[area()].focus }}</p>
     <div class="formation-info">@if(!content.hebrew){<span><koine-icon name="path" [size]="14"/>{{ allLessons().length }} aulas</span><span><koine-icon name="book" [size]="14"/>{{ content.articlesFor(area()).length }} artigos</span>@if (showLevels()) {<span><koine-icon name="path" [size]="14"/>4 níveis</span>}@if (moduleCount()) {<span>{{ moduleCount() }} módulos</span>}<span><koine-icon name="practice" [size]="14"/>{{ questionCount() }} exercícios</span>}@if (area() === 'vocabulary' && (!content.hebrew || content.ready())) {<span>{{ number.format(content.vocabulary.entries.length) }} vocábulos</span>}</div>
   </div>
@@ -43,7 +42,7 @@
         <article class="lesson-row">
           <div class="lesson-step" [class.done]="progress.state().lessons[lesson.id]">@if (progress.state().lessons[lesson.id]) {<koine-icon name="check" [size]="15"/>} @else { {{ step($index) }} }</div>
           <div><h3><a [routerLink]="['/grego', area(), 'lesson', lesson.id]">{{ lesson.title }}</a></h3><p>{{ lesson.summary }}</p><div class="lesson-row-meta"><koine-icon name="clock" [size]="11"/>{{ lesson.minutes }} min<span>·</span>{{ lesson.questions.length }} exercícios@if (progress.state().lessons[lesson.id]) {<span>· Aula concluída</span>}</div></div>
-          <div class="lesson-row-actions"><a class="button button-outline button-small" [routerLink]="['/grego', area(), 'lesson', lesson.id]">Estudar aula<koine-icon name="arrow" [size]="12"/></a><button class="text-link" (click)="study.start({area: area(), mode: 'practice', lessonId: lesson.id})">Praticar</button>@if (articleFor(lesson.id); as article) {<a class="text-link lesson-deep-link" [routerLink]="['/grego', area(), 'article', article.id]">Aprofundar<koine-icon name="book" [size]="12"/></a>}</div>
+          <div class="lesson-row-actions"><button type="button" class="lesson-action-icon" (click)="study.start({area: area(), mode: 'practice', lessonId: lesson.id})" aria-label="Praticar"><koine-icon name="practice" [size]="17"/><span class="control-tooltip" aria-hidden="true">Praticar</span></button>@if (articleFor(lesson.id); as article) {<a class="lesson-action-icon" [routerLink]="['/grego', area(), 'article', article.id]" aria-label="Ler aprofundamento"><koine-icon name="book" [size]="17"/><span class="control-tooltip" aria-hidden="true">Artigo de aprofundamento</span></a>}<a class="button button-outline button-small lesson-study-link" [routerLink]="['/grego', area(), 'lesson', lesson.id]">Estudar aula</a></div>
         </article>
       }
     </div>
