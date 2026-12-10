@@ -107,20 +107,22 @@ dialog::backdrop{background:rgb(0 0 0/.42)}
 @media(hover:none),(pointer:coarse),(max-width:560px){
  .selector{--name-size:clamp(1.25rem,3vw,1.625rem)}
  .pairs::after{left:50%;transition:none}
- .choice{justify-content:center}
- .choice .identity{position:static;transform:none;display:flex;flex-direction:column;gap:.625rem}
+ .choice{position:relative;justify-content:center;padding:0 .375rem}
+ .choice .identity{position:static;transform:none;display:flex;flex-direction:column}
  .choice .original{clip-path:none}
  .choice .latin-name{display:none}
  .choice .extension{width:var(--native-extension)}
- .choice .course small{opacity:1}
  .field-hebrew{clip-path:inset(0 calc(50% + .55rem) 0 0)}
  .field-greek{clip-path:inset(0 0 0 calc(50% + .55rem))}
- .course{position:relative;text-align:center}
- .hebrew small{transform:none}
- /* A legenda pode quebrar em duas linhas em apenas um idioma. */
- .course small{position:static;margin-top:.35rem;white-space:normal;line-height:1.45;min-block-size:2lh}
- #panel-hint{display:none}
- .choice{padding:0 .375rem}
+ .choice .course small{
+   opacity:1;
+   inset:auto .5rem .45rem;
+   transform:none;
+   text-align:center;
+   white-space:normal;
+   font-size:.6875rem;
+ }
+ #panel-hint,.panel-pause{display:none}
  .touch-hint{display:inline}.mouse-hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){.panel-letters,.pairs::after,.identity,.choice .extension,.original,.latin-name,.course small{transition:none}}

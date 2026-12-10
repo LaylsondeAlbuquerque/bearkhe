@@ -23,6 +23,7 @@
   @if(content.hebrew){
     <section class="home-section home-formations" id="formacoes">
       <div class="section-heading"><div><p class="section-kicker">ESCOLHA SEU PERCURSO</p><h2>Vocabulário e leitura.</h2></div><p class="section-intro">Escolha um livro para estudar suas palavras ou abra o texto para consultar uma forma hebraica.</p></div>
+      <p class="notice">As aulas de <strong>Morfologia e Sintaxe</strong> estão em desenvolvimento.</p>
       <div class="formation-grid hebrew-grid">
         @for (path of hebrewPaths; track path.route) {
           <a class="formation-card" [class]="path.style" [routerLink]="path.route">
