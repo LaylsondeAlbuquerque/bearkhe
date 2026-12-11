@@ -1,8 +1,9 @@
 :host{display:block;color:var(--ink);background:var(--paper)}
 .portal{--content-width:calc(100% - 2 * var(--rule-overhang))}
 .mast,#sobre,.portal-footer{width:var(--rule-width);margin-inline:auto}
-.mast{position:relative;width:100%;background:var(--header-bg)}
-.project-subtitle::after{content:"";display:block;height:2px;background:var(--yellow);mask:url('../../../../../assets/bearkhe/nav-rule.svg') center/100% 2px no-repeat}
+.mast{position:relative;width:100%}
+.mast::after,.project-subtitle::after{content:"";display:block;height:2px;background:var(--yellow);mask:url('../../../../../assets/bearkhe/nav-rule.svg') center/100% 2px no-repeat}
+.mast::after{position:absolute;inset:auto 0 0;width:var(--rule-width);margin-inline:auto;pointer-events:none}
 .mast-inner{min-height:var(--header-height);width:var(--header-frame);margin-inline:auto;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);align-items:center;gap:var(--header-gap)}
 .brand,.mast nav a,.section-title,.course,.tool-panel h2{font-family:var(--display);font-weight:400;color:var(--logo-ink)}
 .brand{font-size:var(--type-brand);letter-spacing:-.055em;justify-self:start;text-decoration:none}
