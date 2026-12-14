@@ -83,7 +83,7 @@ export class WordRepertoryComponent {
       if (!this.content.hebrew || this.bookId()) void this.bookVocabulary.load();
     });
     const id=inject(ActivatedRoute,{optional:true})?.snapshot.queryParamMap.get('id');
-    if(id && this.content.hebrew)this.detailWord.set(this.content.catalog.wordById.get(id) || null);
+    if(id)this.detailWord.set(this.content.catalog.wordById.get(id) || null);
   }
 
   format(value: number): string { return this.numberFormat.format(value); }

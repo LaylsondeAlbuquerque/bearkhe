@@ -1,13 +1,13 @@
 import {ChangeDetectionStrategy,Component,computed,effect,inject,signal} from '@angular/core';
 import {LexicalVerseComponent} from './lexical-verse.component';
-import {HebrewReadingComponent} from './hebrew-reading.component';
+import {ChapterReadingComponent} from './chapter-reading.component';
 import {ActivatedRoute,Router,RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ContentService,VocabularyMismatchError} from '../../content/content.service';
 import {ProgressService} from '../progress/progress.service';
 import {eligible,NtReadingService,ReadingIndex,VerseText} from './nt-reading.service';
 
-@Component({selector:'koine-nt-reading',standalone:true,imports:[RouterLink,HebrewReadingComponent,LexicalVerseComponent],changeDetection:ChangeDetectionStrategy.OnPush,templateUrl:'./nt-reading.component.html',styleUrl:'./nt-reading.component.css'})
+@Component({selector:'koine-nt-reading',standalone:true,imports:[RouterLink,ChapterReadingComponent,LexicalVerseComponent],changeDetection:ChangeDetectionStrategy.OnPush,templateUrl:'./nt-reading.component.html',styleUrl:'./nt-reading.component.css'})
 export class NtReadingComponent {
   private readonly source=inject(NtReadingService);
   readonly content=inject(ContentService);
@@ -15,7 +15,8 @@ export class NtReadingComponent {
   private readonly route=inject(ActivatedRoute,{optional:true});
   private readonly router=inject(Router,{optional:true});
   readonly fullChapter=signal(false);
-  openChapter(book='Gen',chapter=1,verse?:number){
+  readonly needsIndex=computed(()=>!this.content.hebrew || !this.fullChapter());
+  openChapter(book=this.bookId() || (this.content.hebrew?'Gen':'MAT'),chapter=this.chapter() || 1,verse?:number){
     void this.router?.navigate([], {relativeTo:this.route,queryParams:{book,chapter,verse}});
   }
   closeChapter(){void this.router?.navigate([], {relativeTo:this.route,queryParams:{}});}
@@ -46,20 +47,22 @@ export class NtReadingComponent {
   constructor(){
     try{const saved=Number(localStorage.getItem(this.fontKey));if(saved>=22&&saved<=44)this.font.set(saved);}catch{}
     effect(()=>{
+      if(this.fullChapter())return;
       if(this.bookId()&&!this.available().some(b=>b.id===this.bookId())){this.bookId.set('');this.chapter.set(0);this.page.set(0);}
       if(this.chapter()&&!this.chapters().includes(this.chapter())){this.chapter.set(0);this.page.set(0);}
       if(this.page()>=this.pages()&&this.page())this.page.set(0);
     });
-    effect(()=>{const rows=this.visible();const token=++this.request;this.text.set(new Map());this.textError.set('');this.textLoading.set(!!rows.length);
+    effect(()=>{const rows=this.fullChapter()?[]:this.visible();const token=++this.request;this.text.set(new Map());this.textError.set('');this.textLoading.set(!!rows.length);
+      if(!rows.length)return;
       void Promise.all([...new Set(rows.map(r=>r.book))].map(id=>this.source.book(this.index()!.books.find(b=>b.id===id)!).then(verses=>({id,verses})))).then(books=>{
         if(token!==this.request)return;
         this.text.set(new Map(books.flatMap(b=>b.verses.map(v=>[`${b.id}:${v.chapter}:${v.verse}`,v] as const))));this.textLoading.set(false);
       }).catch(()=>{if(token===this.request){this.textError.set('Não foi possível abrir o texto. Confira a conexão e tente novamente.');this.textLoading.set(false);}});
     });
-    if(this.content.hebrew && this.route){
+    if(this.route){
       this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
         this.fullChapter.set(!!params.get('book'));
-        if(!this.fullChapter() && !this.index() && !this.error()) void this.load();
+        if(this.needsIndex() && !this.index() && !this.error()) void this.load();
       });
     } else {
       void this.load();

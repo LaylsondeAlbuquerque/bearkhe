@@ -1,4 +1,6 @@
 import {ChangeDetectionStrategy,Component,computed,inject,input,signal} from '@angular/core';
+import {RouterLink} from '@angular/router';
+import {ProgressService} from '../progress/progress.service';
 import {ContentService} from '../../content/content.service';
 import {WordPopupComponent} from './word-popup.component';
 import {morphologyLabel as greekMorphology} from '../vocabulary/word-forms.service';
@@ -10,23 +12,30 @@ interface DisplayToken {text:string; parts:FormAnalysis[]}
 
 @Component({
   selector:'bearkhe-lexical-verse',
-  imports:[WordPopupComponent],
+  imports:[WordPopupComponent,RouterLink],
   changeDetection:ChangeDetectionStrategy.OnPush,
   template:`
-    <p class="verse" [attr.lang]="content.lang" [attr.dir]="direction">@for(token of tokens();track $index){
+    <p class="verse" [attr.lang]="content.lang" [attr.dir]="direction">@if(inChapter()){<sup>{{verse().verse}}</sup>}@for(token of tokens();track $index){
       @if(token.parts.length){
-        <button #anchor type="button" [attr.aria-expanded]="selected()?.token===token" (click)="select(token,anchor)">{{token.text}}</button>
+        <button #anchor type="button" [class.learned]="inChapter() && learned(token)" [attr.aria-expanded]="selected()?.token===token" (click)="select(token,anchor)">{{token.text}}</button>
       }@else{<span>{{token.text}}</span>}
     }</p>
     @if(selected(); as selection){
-      <bearkhe-word-popup [anchor]="selection.anchor" (dismissed)="selected.set(null)">
+      <bearkhe-word-popup #popup [anchor]="selection.anchor" (dismissed)="selected.set(null)">
         <div class="forms" aria-live="polite">
+          @if(inChapter()){<button class="text-link" type="button" (click)="popup.close()">Fechar consulta</button>}
           <p>Análise morfológica</p>
           <ul>
             @for(form of forms();track $index){
               <li>
-                <strong [attr.lang]="content.lang" [attr.dir]="direction">{{form.lemma}}</strong>
+                <strong [attr.lang]="content.lang" [attr.dir]="direction">{{form.word.lemma}}</strong>
                 <span>{{form.morphology || 'Análise indisponível para esta ocorrência.'}}</span>
+                @if(inChapter()){
+                  <div class="meaning">
+                    {{form.word.meaning}} @if(form.word.glossStatus==='draft'){<small>Glosa em revisão</small>}
+                    <a class="text-link" [routerLink]="[content.root,'vocabulary','words']" [queryParams]="{id:form.word.id}">Ver no vocabulário</a>
+                  </div>
+                }
               </li>
             }
           </ul>
@@ -38,7 +47,12 @@ interface DisplayToken {text:string; parts:FormAnalysis[]}
     .verse {font-family:serif;font-size:var(--nt-font,28px);line-height:1.85;margin:16px 0 0;overflow-wrap:anywhere;white-space:pre-wrap;}
     .verse[lang=grc], .forms strong[lang=grc] {font-family:var(--greek);}
     .verse button {font:inherit;color:inherit;background:transparent;border:0;padding:0;cursor:pointer;}
-    .verse button:hover,.verse button[aria-expanded=true] {text-decoration:underline;text-underline-offset:.2em;}
+    .verse sup {font:.8rem sans-serif;color:var(--muted);margin-inline-end:.6rem;}
+    .verse button.learned {text-decoration:underline dotted;text-underline-offset:.25em;}
+    .meaning {width:100%;}
+    .meaning a,.meaning small {display:block;margin-top:.5rem;}
+    .forms > button {margin-bottom:.5rem;}
+    .verse button:hover,.verse button:focus-visible,.verse button[aria-expanded=true] {text-decoration:underline;text-underline-offset:.2em;}
     .forms p {font-weight:600;margin:0 0 .5rem;}
     .forms ul {list-style:none;margin:0;padding:0;}
     .forms li {display:flex;align-items:baseline;gap:.25rem .75rem;flex-wrap:wrap;padding:.25rem 0;}
@@ -49,6 +63,11 @@ export class LexicalVerseComponent {
   readonly content=inject(ContentService);
   readonly direction=this.content.hebrew?'rtl':null;
   readonly verse=input.required<VerseText>();
+  readonly inChapter=input(false);
+  private readonly progress=inject(ProgressService);
+  learned(token:DisplayToken){
+    return token.parts.every(part=>this.progress.wordLearned(part.id));
+  }
   readonly selected=signal<{token:DisplayToken;anchor:HTMLButtonElement}|null>(null);
   readonly tokens=computed<DisplayToken[]>(()=>{
     const verse=this.verse();
@@ -78,7 +97,7 @@ export class LexicalVerseComponent {
   });
   readonly forms=computed(()=>this.selected()?.token.parts.flatMap(part=>{
     const word=this.content.catalog.wordById.get(part.id);
-    return word?[{lemma:word.lemma,morphology:part.morphology}]:[];
+    return word?[{word,morphology:part.morphology}]:[];
   }) ?? []);
 
   select(token:DisplayToken,anchor:HTMLButtonElement){

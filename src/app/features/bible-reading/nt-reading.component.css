@@ -29,6 +29,17 @@
   border-block: 1px dotted currentColor;
 }
 
+.nt-modes {
+  gap: 12px;
+  padding: 0;
+  border: 0;
+}
+
+.nt-modes .button[aria-pressed=true] {
+  border-style: solid;
+  font-weight: 600;
+}
+
 .nt-controls label {
   display: grid;
   gap: 10px;
@@ -47,6 +58,7 @@
 
 .nt-font {
   display: flex;
+  margin-inline-start: auto;
   gap: 10px;
 }
 
@@ -104,6 +116,18 @@ button:disabled {
 @media (max-width:600px) {
   .nt-controls {
     gap: 18px;
+  }
+
+  .nt-modes {
+    gap: 10px;
+  }
+
+  .nt-modes .button {
+    padding-inline: 10px;
+  }
+
+  .nt-font {
+    margin-inline-start: 0;
   }
 
   .nt-controls label {

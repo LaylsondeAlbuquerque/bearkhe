@@ -142,6 +142,84 @@ describe('Entrada do Bearkhe e links gregos', () => {
     page.querySelector('h1')!.click();
     harness.detectChanges();
     expect(page.querySelector('bearkhe-word-popup')).toBeNull();
+    const chapter=page.querySelectorAll<HTMLSelectElement>('koine-nt-reading select')[1];
+    chapter.value='1';
+    chapter.dispatchEvent(new Event('change'));
+    harness.detectChanges();
+    await vi.waitFor(()=>{harness.detectChanges();expect(button()).toBeTruthy();});
+    article()!.querySelector<HTMLButtonElement>('button.text-link')!.click();
+    await vi.waitFor(()=>{
+      harness.detectChanges();
+      expect(page.querySelector('.passage .cited button.learned')).toBeTruthy();
+    });
+    page.querySelector<HTMLButtonElement>('.nt-modes button')!.click();
+    await vi.waitFor(()=>{
+      harness.detectChanges();
+      expect(Array.from(page.querySelectorAll<HTMLSelectElement>('koine-nt-reading select'),s=>s.value)).toEqual(['JHN','1']);
+      expect(button()).toBeTruthy();
+    });
+  });
+
+  it('lê e navega pelo texto grego completo sem exigir palavras aprendidas', async () => {
+    const harness=await RouterTestingHarness.create('/grego/reading');
+    await TestBed.inject(ContentService).load();
+    const page=harness.routeNativeElement!;
+    const button=(label:string)=>Array.from(page.querySelectorAll<HTMLButtonElement>('koine-nt-reading button'))
+      .find(item=>item.textContent?.trim()===label)!;
+    const select=(index:number,value:string)=>{
+      const field=page.querySelectorAll<HTMLSelectElement>('koine-nt-reading select')[index];
+      field.value=value;
+      field.dispatchEvent(new Event('change'));
+    };
+    const opened=(title:string)=>vi.waitFor(()=>{
+      harness.detectChanges();
+      expect(page.querySelector('.passage h2')?.textContent?.trim()).toBe(title);
+    });
+    await vi.waitFor(()=>{harness.detectChanges();expect(page.querySelector('#reading-results .empty-state')).toBeTruthy();});
+    button('Texto completo').click();
+    await opened('Mateus 1');
+    expect(page.querySelectorAll<HTMLSelectElement>('koine-nt-reading select')[0].options).toHaveLength(27);
+    select(0,'JHN');
+    await opened('João 1');
+    expect(page.querySelectorAll('.passage bearkhe-lexical-verse')).toHaveLength(51);
+    expect(button('Capítulo anterior').disabled).toBe(true);
+    button('ἦν').click();
+    harness.detectChanges();
+    expect(page.querySelector('bearkhe-word-popup strong')?.textContent).toBe('εἰμί');
+    expect(page.querySelector('bearkhe-word-popup li span')?.textContent).toContain('imperfeito');
+    expect(page.querySelector('bearkhe-word-popup .meaning')?.textContent).toContain('ser; estar; existir');
+    select(1,'2');
+    await opened('João 2');
+    expect(page.querySelector('bearkhe-word-popup')).toBeNull();
+    button('Próximo capítulo').click();
+    await opened('João 3');
+    button('Capítulo anterior').click();
+    await opened('João 2');
+    button('Meu vocabulário').click();
+    await vi.waitFor(()=>{harness.detectChanges();expect(page.querySelector('#reading-results .empty-state')).toBeTruthy();});
+    expect(page.querySelector('.passage')).toBeNull();
+    expect(TestBed.inject(ProgressService).state().vocab).toEqual({});
+  });
+
+  it('abre o versículo grego indicado pelo link e baixa apenas o livro solicitado', async () => {
+    const harness=await RouterTestingHarness.create('/grego/reading?book=JHN&chapter=1&verse=1');
+    const page=harness.routeNativeElement!;
+    await vi.waitFor(()=>{
+      harness.detectChanges();
+      expect(page.querySelector('.passage .cited')?.textContent).toContain('Ἐν ἀρχῇ ἦν ὁ λόγος');
+    });
+    const books=fetchData.mock.calls.map(([url])=>url.pathname).filter(path=>/\/greek\/reading\/[A-Z0-9]{3}\.json$/.test(path));
+    expect(books).toEqual(['/data/greek/reading/JHN.json']);
+    const passage=page.querySelector('.passage .cited')!;
+    const word=Array.from(passage.querySelectorAll('button')).find(item=>item.textContent==='ἦν')!;
+    word.click();
+    harness.detectChanges();
+    const link=passage.querySelector<HTMLAnchorElement>('bearkhe-word-popup a')!;
+    await harness.navigateByUrl(link.getAttribute('href')!);
+    await vi.waitFor(()=>{
+      harness.detectChanges();
+      expect(page.querySelector('#word-detail-title')?.textContent).toBe('εἰμί');
+    });
   });
 
   it('aguarda vocabulário aprendido antes de mostrar a leitura filtrada em hebraico', async () => {

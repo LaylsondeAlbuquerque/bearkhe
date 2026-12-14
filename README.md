@@ -8,7 +8,7 @@ O Bearkhe reúne duas formações gratuitas para estudar as línguas bíblicas e
 
 | Formação | O que você encontra |
 | --- | --- |
-| [Enarkhe · Grego koiné](https://laylsondealbuquerque.github.io/bearkhe/#/grego/home) | 132 aulas, 132 artigos, 837 questões e 5.474 vocábulos. Organiza o estudo em Morfologia, Sintaxe, Vocabulário e Semântica. Inclui repertório, flashcards, prática por livro ou capítulo e leitura do Novo Testamento conforme o vocabulário aprendido. |
+| [Enarkhe · Grego koiné](https://laylsondealbuquerque.github.io/bearkhe/#/grego/home) | 132 aulas, 132 artigos, 837 questões e 5.474 vocábulos. Organiza o estudo em Morfologia, Sintaxe, Vocabulário e Semântica. Inclui repertório, flashcards, prática por livro ou capítulo e leitura dos 27 livros do Novo Testamento em grego. Escolha o texto completo por capítulo ou os versículos com vocabulário aprendido. |
 | [Bereshit · Hebraico bíblico](https://laylsondealbuquerque.github.io/bearkhe/#/hebraico/home) | Repertório de 8.702 verbetes com lemas, prefixos e sufixos, flashcards, prática por livro ou capítulo e leitura dos 39 livros da Bíblia Hebraica. O texto completo e a leitura pelo vocabulário aprendido usam o Westminster Leningrad Codex via Open Scriptures Hebrew Bible. |
 
 O Percurso introduz os conceitos e os Artigos aprofundam referências e análises. Em Enarkhe, Porter orienta a sintaxe e Wallace participa das comparações. A trilha de Semântica inclui 48 aulas em 12 módulos. Os artigos produzidos com IA trazem essa indicação no próprio texto. O acervo de Bereshit parte do vocabulário e da leitura. As glosas portuguesas de Strong são preliminares e passam por revisão editorial. [Dados e fontes hebraicas](data/hebrew/README.md).

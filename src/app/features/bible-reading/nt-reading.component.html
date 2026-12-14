@@ -1,14 +1,28 @@
-<header class="nt-head"><span class="eyebrow">DO VOCABULÁRIO AO TEXTO</span><h1>{{content.hebrew?"Leia a Bíblia Hebraica":"Leia o Novo Testamento"}}</h1><p>{{content.hebrew?"Encontre versículos com os lemas, prefixos e sufixos que você já aprendeu.":"Encontre versículos com os lemas que você já aprendeu."}}</p></header>
-<p class="nt-notice">O filtro acompanha seu vocabulário, sem avaliar domínio da gramática ou compreensão da passagem. @if(content.hebrew){Nomes próprios, prefixos e sufixos segmentados na fonte também precisam estar aprendidos.}@else{Nomes próprios identificados na fonte são dispensados como convenção didática. Numerais seguem seu aprendizado.}</p>
-@if(content.hebrew){<div class="nt-controls"><button class="button button-outline" [attr.aria-pressed]="!fullChapter()" (click)="closeChapter()">Meu vocabulário</button><button class="button button-outline" [attr.aria-pressed]="fullChapter()" (click)="openChapter()">Texto completo</button></div>}
-@if(fullChapter()){<div class="nt-font"><button class="button button-outline" aria-label="Diminuir texto" (click)="resize(-2)">A−</button><button class="button button-outline" aria-label="Aumentar texto" (click)="resize(2)">A+</button></div><bearkhe-chapter [font]="font()"/>}
-@else if(loading()){<p role="status">Preparando a leitura…</p>}
-@else if(error()){<div role="alert"><p>{{error()}}</p><button class="button button-outline" (click)="load()">Tentar novamente</button></div>}
+<header class="nt-head">
+  <span class="eyebrow">DO VOCABULÁRIO AO TEXTO</span>
+  <h1>{{content.hebrew?"Leia a Bíblia Hebraica":"Leia o Novo Testamento"}}</h1>
+  <p>Leia um capítulo completo ou encontre versículos com o vocabulário que você já aprendeu.</p>
+</header>
+<div class="nt-controls nt-modes" role="group" aria-label="Modo de leitura">
+  <button class="button button-outline" [attr.aria-pressed]="!fullChapter()" (click)="closeChapter()">Meu vocabulário</button>
+  <button class="button button-outline" [attr.aria-pressed]="fullChapter()" (click)="!fullChapter() && openChapter()">Texto completo</button>
+  <div class="nt-font" role="group" aria-label="Tamanho do texto">
+    <button class="button button-outline" aria-label="Diminuir texto" (click)="resize(-2)" [disabled]="font()<=22">A−</button>
+    <button class="button button-outline" aria-label="Aumentar texto" (click)="resize(2)" [disabled]="font()>=44">A+</button>
+  </div>
+</div>
+@if(!fullChapter()){
+  <p class="nt-notice">O filtro acompanha seu vocabulário, sem avaliar domínio da gramática ou compreensão da passagem. @if(content.hebrew){Nomes próprios, prefixos e sufixos segmentados na fonte também precisam estar aprendidos.}@else{Nomes próprios identificados na fonte são dispensados como convenção didática. Numerais seguem seu aprendizado.}</p>
+}
+@if(loading() && needsIndex()){<p role="status">Preparando a leitura…</p>}
+@else if(error() && needsIndex()){<div role="alert"><p>{{error()}}</p><button class="button button-outline" (click)="load()">Tentar novamente</button></div>}
+@else if(fullChapter()){
+  <bearkhe-chapter [greekIndex]="content.hebrew ? null : index()" [font]="font()"/>
+}
 @else {
   <div class="nt-controls">
-    <label>Livro<select [value]="bookId()" (change)="selectBook($any($event.target).value)"><option value="">Todos os livros</option>@for(book of available();track book.id){<option [value]="book.id">{{book.name}} · {{book.eligible.length}} versículos</option>}</select></label>
-    <label>Capítulo<select [value]="chapter()" [disabled]="!bookId()" (change)="selectChapter($any($event.target).value)"><option value="0">Todos os capítulos</option>@for(c of chapters();track c){<option [value]="c">{{c}}</option>}</select></label>
-    <div class="nt-font" role="group" aria-label="Tamanho do texto"><button class="button button-outline" aria-label="Diminuir texto" (click)="resize(-2)" [disabled]="font()<=22">A−</button><button class="button button-outline" aria-label="Aumentar texto" (click)="resize(2)" [disabled]="font()>=44">A+</button></div>
+    <label>Livro<select [value]="bookId()" (change)="selectBook($any($event.target).value)"><option value="">Todos os livros</option>@for(book of available();track book.id){<option [value]="book.id" [selected]="book.id===bookId()">{{book.name}} · {{book.eligible.length}} versículos</option>}</select></label>
+    <label>Capítulo<select [value]="chapter()" [disabled]="!bookId()" (change)="selectChapter($any($event.target).value)"><option value="0">Todos os capítulos</option>@for(c of chapters();track c){<option [value]="c" [selected]="c===chapter()">{{c}}</option>}</select></label>
   </div>
   @if(filtered().length){<p class="nt-gap">Selecione uma palavra para consultar a forma lexical e a análise morfológica.</p>}
   <div id="reading-results" tabindex="-1" [attr.aria-busy]="textLoading()">
@@ -24,7 +38,7 @@
           @if(verse.surfaceTokens||verse.lemmaIds){<bearkhe-lexical-verse [verse]="verse"/>}
           @else{<p [attr.lang]="content.lang" class="greek">{{verse.text}}</p>}
         }
-        @if(content.hebrew){<button class="text-link" (click)="openChapter(row.book,row.chapter,row.verse)">Consultar no capítulo</button>}
+        <button class="text-link" (click)="openChapter(row.book,row.chapter,row.verse)">Consultar no capítulo</button>
       </article>
     }</div>}
   </div>
