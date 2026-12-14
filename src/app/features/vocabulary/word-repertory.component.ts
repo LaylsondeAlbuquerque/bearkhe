@@ -1,3 +1,4 @@
+import {bookFilter, BookFilterComponent} from './book-filter.component';
 import {WordLearningToggleComponent} from './word-learning-toggle.component';
 import {ChangeDetectionStrategy, Component, Injectable, computed, effect, inject, input, signal} from '@angular/core';
 import {ContentService} from '../../content/content.service';
@@ -37,7 +38,7 @@ export class RepertoryViewState {
 @Component({
   selector: 'koine-word-repertory',
   standalone: true,
-  imports: [WordLearningToggleComponent, IconComponent, WordDetailsComponent],
+  imports: [BookFilterComponent, WordLearningToggleComponent, IconComponent, WordDetailsComponent],
   templateUrl: './word-repertory.component.html',
   styles: ':host {display: contents}',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -56,12 +57,8 @@ export class WordRepertoryComponent {
   readonly page = this.view.page;
   readonly bookId = this.view.bookId;
   readonly bookOrder = this.view.bookOrder;
-  readonly bookChoices = computed(() => this.content.hebrew ? this.bookVocabulary.options() : this.bookVocabulary.books());
-  readonly bookStats = computed(() => new Map(this.bookVocabulary.books().map(book=>{
-    const learned=book.words.filter(word=>this.progress.wordLearned(word.id)).length;
-    return [book.id,{...book,total:book.words.length,learned,remaining:book.words.length-learned}] as const;
-  })));
-  readonly selectedBook = computed(()=>this.bookStats().get(this.bookId()));
+  readonly selection = bookFilter(this.bookId);
+  readonly selectedBook = this.selection.selected;
   readonly bookOccurrences = computed(()=>new Map(this.selectedBook()?.words.map(word=>[word.id,word.frequency])||[]));
   readonly filters = [
     ['all', 'Todos os vocábulos'], ['marked', 'Marcadas para revisar'],
@@ -73,7 +70,7 @@ export class WordRepertoryComponent {
     const matches=this.content.catalog.filterWords({query:this.query(),pos:this.wordClass(),filter:this.filter(),reviews:this.progress.state().vocab});
     if(!this.bookId())return matches;
     const ids=new Set(matches.map(word=>word.id));
-    return this.bookVocabulary.words(this.bookId(),this.bookOrder()).filter(word=>ids.has(word.id));
+    return this.bookVocabulary.words(this.bookId(),this.bookOrder(),this.selection.chapter()).filter(word=>ids.has(word.id));
   });
   readonly pages = computed(() => Math.ceil(this.filtered().length / 48));
   readonly currentPage = computed(() => Math.min(this.page(), Math.max(0, this.pages() - 1)));

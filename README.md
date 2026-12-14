@@ -8,12 +8,12 @@ O Bearkhe reúne duas formações gratuitas para estudar as línguas bíblicas e
 
 | Formação | O que você encontra |
 | --- | --- |
-| [Enarkhe · Grego koiné](https://laylsondealbuquerque.github.io/bearkhe/#/grego/home) | 132 aulas, 132 artigos, 837 questões e 5.474 vocábulos. Organiza o estudo em Morfologia, Sintaxe, Vocabulário e Semântica. Inclui repertório, flashcards, prática por livro e leitura do Novo Testamento conforme o vocabulário aprendido. |
-| [Bereshit · Hebraico bíblico](https://laylsondealbuquerque.github.io/bearkhe/#/hebraico/home) | Repertório de 8.702 verbetes com lemas, prefixos e sufixos, flashcards, prática por livro e leitura dos 39 livros da Bíblia Hebraica. O texto completo e a leitura pelo vocabulário aprendido usam o Westminster Leningrad Codex via Open Scriptures Hebrew Bible. |
+| [Enarkhe · Grego koiné](https://laylsondealbuquerque.github.io/bearkhe/#/grego/home) | 132 aulas, 132 artigos, 837 questões e 5.474 vocábulos. Organiza o estudo em Morfologia, Sintaxe, Vocabulário e Semântica. Inclui repertório, flashcards, prática por livro ou capítulo e leitura do Novo Testamento conforme o vocabulário aprendido. |
+| [Bereshit · Hebraico bíblico](https://laylsondealbuquerque.github.io/bearkhe/#/hebraico/home) | Repertório de 8.702 verbetes com lemas, prefixos e sufixos, flashcards, prática por livro ou capítulo e leitura dos 39 livros da Bíblia Hebraica. O texto completo e a leitura pelo vocabulário aprendido usam o Westminster Leningrad Codex via Open Scriptures Hebrew Bible. |
 
 O Percurso introduz os conceitos e os Artigos aprofundam referências e análises. Em Enarkhe, Porter orienta a sintaxe e Wallace participa das comparações. A trilha de Semântica inclui 48 aulas em 12 módulos. Os artigos produzidos com IA trazem essa indicação no próprio texto. O acervo de Bereshit parte do vocabulário e da leitura. As glosas portuguesas de Strong são preliminares e passam por revisão editorial. [Dados e fontes hebraicas](data/hebrew/README.md).
 
-Nos dois cursos, o repertório permite buscar em português ou na língua bíblica, filtrar por livro e marcar vocábulos para revisão ou como aprendidos. Os flashcards trabalham recordação com alternativas. A prática também inclui associação, ordenação e análise conforme a formação e o material disponível.
+Nos dois cursos, o repertório permite buscar em português ou na língua bíblica, filtrar por livro ou capítulo e marcar vocábulos para revisão ou como aprendidos. Ao escolher um livro, o filtro começa em **Todos os capítulos**. O navegador guarda a última seleção de cada livro e a compartilha entre repertório, flashcards e prática. As contagens, a frequência e a primeira aparição acompanham o capítulo selecionado. Os flashcards trabalham recordação com alternativas. A prática também inclui associação, ordenação e análise conforme a formação e o material disponível.
 
 ## Progresso e links
 

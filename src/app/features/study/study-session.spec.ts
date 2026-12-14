@@ -362,6 +362,33 @@ describe('Angular study sessions', () => {
     expect(study.session()).toBeNull();
   });
 
+  it.each(['flashcards', 'practice'] as const)('aplica o capítulo antes dos filtros de aprendizado em %s', mode => {
+    const books = TestBed.inject(BookVocabularyService);
+    const entries: Word[] = content.vocabulary.entries;
+    books.books.set([{id: 'MAT', name: 'Mateus', words: entries.map(({id}, i) => ({id, frequency: 1, first: i + 1}))}]);
+    const chapter = entries.slice(2, mode === 'flashcards' ? 14 : 6);
+    const words = vi.spyOn(books, 'words').mockReturnValue(chapter);
+    const options = {area: 'vocabulary', mode, bookId: 'MAT', chapter: 2, bookOrder: 'appearance',
+      limit: mode === 'flashcards' ? 0 : 5} as const;
+    const ids = () => study.session()!.questions.flatMap(q => q.wordIds!).sort();
+    study.start(options);
+    expect(words).toHaveBeenCalledWith('MAT', 'appearance', 2);
+    expect(ids()).toEqual(chapter.map(word => word.id).sort());
+    if (mode === 'flashcards') {
+      for (const _ of chapter) finishChoice(study);
+      study.restart();
+      expect(ids()).toEqual(chapter.map(word => word.id).sort());
+    }
+
+    study.clear();
+    progress.setWordState('word-0', 'review');
+    study.start({...options, wordState: 'marked'});
+    expect(study.session()).toBeNull();
+    progress.setWordState('word-3', 'review');
+    study.start({...options, wordState: 'marked'});
+    expect(ids()).toEqual(['word-3']);
+  });
+
   it('reshuffles a book deck on replay and on a new session while retaining its selected words',()=>{
     const random=vi.spyOn(Math,'random').mockReturnValue(.999999);
     try{

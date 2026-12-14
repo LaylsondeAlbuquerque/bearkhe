@@ -36,7 +36,7 @@ describe('WordRepertoryComponent', () => {
     vi.spyOn(books,'load').mockResolvedValue();
   });
 
-  afterEach(() => { vi.restoreAllMocks(); TestBed.resetTestingModule(); });
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); TestBed.resetTestingModule(); });
 
   const change = (value: string) => ({target: {value}} as unknown as Event);
 
@@ -245,5 +245,54 @@ describe('WordRepertoryComponent', () => {
     select('all');
     expect(ids()).toHaveLength(words.length);
     expect(Array.from(filter.options).map(option => option.value)).toEqual(expect.arrayContaining(['all', 'marked', 'mastered', 'unlearned']));
+  });
+
+  it('mostra o capítulo sob o livro e combina contagens, ordem, busca e progresso', async () => {
+    const book = {id: 'MAT', name: 'Mateus', words: [
+      {id: 'word-5', frequency: 1, first: 1}, {id: 'word-0', frequency: 3, first: 2},
+      {id: 'word-2', frequency: 2, first: 4}
+    ]};
+    books.books.set([book]);
+    const data = {version: 1, id: 'MAT', verses: [
+      {chapter: 1, verse: 1, lemmaIds: ['word-5', 'word-0', 'word-0']},
+      {chapter: 2, verse: 1, lemmaIds: ['word-0', 'word-2', 'word-2']}
+    ]};
+    const fetcher = vi.fn().mockResolvedValue({ok: true, json: async () => data});
+    vi.stubGlobal('fetch', fetcher);
+    const fixture = TestBed.createComponent(WordRepertoryComponent);
+    const component = fixture.componentInstance;
+    const page: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    expect(page.querySelector('#vocab-chapter')).toBeNull();
+    expect(fetcher).not.toHaveBeenCalled();
+    component.changeBook(change('MAT'));
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(books.chapters().get('MAT')?.status).toBe('ready'));
+    fixture.detectChanges();
+    const select = page.querySelector<HTMLSelectElement>('#vocab-chapter')!;
+    expect(Array.from(select.options, option => option.text)).toEqual(['Todos os capítulos', 'Capítulo 1', 'Capítulo 2']);
+    expect(select.value).toBe('0');
+    component.page.set(3);
+    select.value = '2';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(component.page()).toBe(0);
+    expect(component.filtered().map(word => word.id)).toEqual(['word-2', 'word-0']);
+    expect(page.querySelector('.word-bottom')?.textContent).toContain('2 neste capítulo');
+    expect(component.selectedBook()).toMatchObject({name: 'Mateus · capítulo 2', total: 2, remaining: 2});
+    component.changeBookOrder(change('appearance'));
+    expect(component.filtered().map(word => word.id)).toEqual(['word-0', 'word-2']);
+    component.markWord(words[0], 'learned');
+    expect(component.selectedBook()?.remaining).toBe(1);
+    component.changeFilter(change('unlearned'));
+    component.changeQuery(change('sentido'));
+    expect(component.filtered().map(word => word.id)).toEqual(['word-2']);
+    component.changeBook(change(''));
+    fixture.detectChanges();
+    expect(page.querySelector('#vocab-chapter')).toBeNull();
+    component.changeBook(change('MAT'));
+    fixture.detectChanges();
+    expect(page.querySelector<HTMLSelectElement>('#vocab-chapter')!.value).toBe('2');
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });

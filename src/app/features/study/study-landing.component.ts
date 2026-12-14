@@ -1,3 +1,4 @@
+import {bookFilter, BookFilterComponent} from '../vocabulary/book-filter.component';
 import {ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked} from '@angular/core';
 import {ContentService} from '../../content/content.service';
 import {ProgressService} from '../progress/progress.service';
@@ -9,7 +10,7 @@ import {StudySettingsService} from './study-settings.service';
 
 @Component({
   selector: 'koine-study-landing',
-  imports: [IconComponent],
+  imports: [BookFilterComponent, IconComponent],
   templateUrl: './study-landing.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {style: 'display: contents'}
@@ -25,16 +26,13 @@ export class StudyLandingComponent {
   readonly levels = LEVELS;
   readonly frequencyGroups = [10, 50, 100, 200, 300];
   readonly size = signal(10);
+  readonly sessionSizes = computed(() => this.flash() ? [5, 10, 20, 30, 40, 0] : [5, 10, 20]);
   readonly filter = signal('all');
   readonly topAmount = signal(300);
   readonly bookId = signal('MAT');
   readonly bookOrder = signal<BookWordOrder>('frequency');
-  readonly bookChoices = computed(() => this.content.hebrew ? this.bookVocabulary.options() : this.bookVocabulary.books());
-  readonly bookStats = computed(() => new Map(this.bookVocabulary.books().map(book=>{
-    const learned=book.words.filter(word=>this.progress.wordLearned(word.id)).length;
-    return [book.id,{...book,total:book.words.length,learned,remaining:book.words.length-learned}] as const;
-  })));
-  readonly selectedBook = computed(()=>this.bookStats().get(this.bookId()));
+  readonly selection = bookFilter(computed(() => this.vocabulary() && this.filter() === 'book' ? this.bookId() : ''));
+  readonly selectedBook = this.selection.selected;
   readonly wordState = signal('all');
   readonly lessonId = signal('');
   readonly flash = computed(() => this.mode() === 'flashcards');
@@ -72,6 +70,7 @@ export class StudyLandingComponent {
     }));
   }
   value(event: Event): string { return (event.target as HTMLSelectElement).value; }
+  selectOrder(event: Event) { this.bookOrder.set(this.value(event) as BookWordOrder); }
   selectBook(event:Event):void{
     const id=this.value(event);
     if(id)this.bookId.set(id);
@@ -81,6 +80,13 @@ export class StudyLandingComponent {
     // An input may remain mounted while the selected level changes. Ignore a
     // previous level's lesson instead of leaking that filter into this session.
     const selected = this.lessons().some(lesson => lesson.id === this.lessonId()) ? this.lessonId() : undefined;
-    this.study.start({area: this.area(), mode: this.mode(), limit: this.size(), filter: this.filter()==='frequent'?`top-${this.topAmount()}`:this.filter()==='book'?'all':this.filter(), ...(this.vocabulary() ? {wordState: this.wordState(), ...(this.filter()==='book'?{bookId:this.bookId(),bookOrder:this.bookOrder()}: {})} : {}), lessonId: this.vocabulary() ? undefined : selected});
+    const byBook = this.vocabulary() && this.filter() === 'book';
+    this.study.start({
+      area: this.area(), mode: this.mode(), limit: this.size(),
+      filter: this.filter() === 'frequent' ? 'top-' + this.topAmount() : byBook ? 'all' : this.filter(),
+      ...(this.vocabulary() ? {wordState: this.wordState()} : {}),
+      ...(byBook ? {bookId: this.bookId(), bookOrder: this.bookOrder(), chapter: this.selection.chapter()} : {}),
+      lessonId: this.vocabulary() ? undefined : selected
+    });
   }
 }

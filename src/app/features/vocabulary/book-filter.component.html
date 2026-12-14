@@ -1,0 +1,49 @@
+@let bookId = selection().bookId();
+@let chapter = selection().chapter();
+@let state = selection().state();
+<label class="field">{{ content.hebrew ? 'Livro da Bíblia Hebraica' : 'Livro do Novo Testamento' }}
+  <select [id]="prefix() + '-book'" [value]="bookId" (change)="bookChange.emit($event)"
+    [disabled]="!content.hebrew && (books.loading() || !!books.error())">
+    <option value="">Todos os livros</option>
+    @for (book of choices(); track book.id) {
+      <option [value]="book.id" [selected]="bookId === book.id">{{ book.name }}@if (stats().get(book.id); as info) { · faltam {{ info.remaining }} de {{ info.total }}}</option>
+    }
+  </select>
+</label>
+@if (bookId) {
+  <label class="field book-chapter">Capítulo
+    <select #number [id]="prefix() + '-chapter'" [value]="chapter" (change)="selectChapter(number.value)"
+      [disabled]="!numbers().length && !chapter">
+      <option value="0" [selected]="!chapter">Todos os capítulos</option>
+      @if (chapter && !numbers().length) {
+        <option [value]="chapter" selected>Capítulo {{ chapter }}</option>
+      }
+      @for (item of numbers(); track item) {
+        <option [value]="item" [selected]="chapter === item">Capítulo {{ item }}</option>
+      }
+    </select>
+  </label>
+  @if (stats().has(bookId)) {
+    <label class="field book-order">Ordem dos vocábulos
+      <select [id]="prefix() + '-book-order'" [value]="order()" (change)="orderChange.emit($event)">
+        <option value="frequency">Mais frequentes {{ chapter ? 'neste capítulo' : 'neste livro' }}</option>
+        <option value="appearance">Primeira aparição {{ chapter ? 'no capítulo' : 'no livro' }}</option>
+      </select>
+    </label>
+  }
+}
+@if ((!content.hebrew || bookId) && books.loading()) {
+  <p role="status">Carregando vocabulário dos livros…</p>
+} @else if ((!content.hebrew || bookId) && books.error()) {
+  <div role="alert">
+    <p>{{ books.error() }}</p>
+    <button class="button button-outline button-small" (click)="books.load()">Tentar novamente</button>
+  </div>
+} @else if (bookId && state?.status === 'loading') {
+  <p role="status">Carregando capítulos…</p>
+} @else if (bookId && state?.status === 'error') {
+  <div role="alert">
+    <p>Não foi possível carregar os capítulos. Você ainda pode estudar o livro inteiro.</p>
+    <button class="button button-outline button-small" (click)="retry()">Tentar novamente</button>
+  </div>
+}

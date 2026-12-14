@@ -8,8 +8,16 @@ import {StudySessionService} from './study-session.service';
 import {BookVocabularyService} from '../vocabulary/book-vocabulary.service';
 
 describe('Seleção dos conjuntos de vocabulário', () => {
-  beforeEach(()=>{localStorage.clear();TestBed.configureTestingModule({providers:[{provide:BookVocabularyService,useValue:{books:signal([]),loading:signal(false),error:signal(''),load:vi.fn()}}]});});
-  afterEach(() => TestBed.resetTestingModule());
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({providers: [{provide: BookVocabularyService, useFactory: () => {
+      const books = new BookVocabularyService();
+      vi.spyOn(books, 'load').mockResolvedValue();
+      vi.spyOn(books, 'loadChapters').mockResolvedValue();
+      return books;
+    }}]});
+  });
+  afterEach(() => { vi.unstubAllGlobals(); TestBed.resetTestingModule(); });
 
   it.each(['flashcards','practice'] as const)('restores the book selector after asynchronous options load in %s',mode=>{
     TestBed.configureTestingModule({providers:[
@@ -105,8 +113,10 @@ describe('Seleção dos conjuntos de vocabulário', () => {
       {provide:ContentService,useValue:{lessonsFor:()=>[]}},
       {provide:ProgressService,useValue:{level:()=>0,wordLearned:(id:string)=>learned().has(id)}},
       {provide:StudySessionService,useValue:{start}},
-      {provide:BookVocabularyService,useValue:{books:signal([{id:'MAT',name:'Mateus',words:[{id:'w1',frequency:20,first:1},{id:'w2',frequency:1,first:2}]}]),loading:signal(false),error:signal(''),load:vi.fn()}}
     ]});
+    TestBed.inject(BookVocabularyService).books.set([{id:'MAT',name:'Mateus',words:[
+      {id:'w1',frequency:20,first:1},{id:'w2',frequency:1,first:2}
+    ]}]);
     const fixture=TestBed.createComponent(StudyLandingComponent);
     fixture.componentRef.setInput('area','vocabulary');fixture.componentRef.setInput('mode',mode);fixture.detectChanges();
     const page:HTMLElement=fixture.nativeElement;
@@ -153,5 +163,56 @@ describe('Seleção dos conjuntos de vocabulário', () => {
     expect(page.querySelector('#session-state')).toBeNull();
     expect(page.querySelector('#session-lesson')).not.toBeNull();
     expect(page.querySelector('.study-selection-note')?.textContent).toContain('embaralhados');
+  });
+
+  it.each(['flashcards','practice'] as const)('restaura o capítulo salvo e permite iniciar a sessão de %s com o livro inteiro', async mode => {
+    const start = vi.fn();
+    TestBed.configureTestingModule({providers: [
+      {provide: ContentService, useValue: {lessonsFor: () => []}},
+      {provide: ProgressService, useValue: {level: () => 0, wordLearned: (id: string) => id === 'x'}},
+      {provide: StudySessionService, useValue: {start}}
+    ]});
+    const books = TestBed.inject(BookVocabularyService);
+    const book = {id: 'MAT', name: 'Mateus', words: [{id: 'x', frequency: 1, first: 1}, {id: 'y', frequency: 1, first: 2}]};
+    books.books.set([book]);
+    vi.mocked(books.loadChapters).mockRestore();
+    const data = {version: 1, id: 'MAT', verses: [
+      {chapter: 1, verse: 1, lemmaIds: ['x']}, {chapter: 2, verse: 1, lemmaIds: ['y']}
+    ]};
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ok: true, json: async () => data}));
+    await books.loadChapters(book);
+    const mount = () => {
+      const fixture = TestBed.createComponent(StudyLandingComponent);
+      fixture.componentRef.setInput('area','vocabulary');
+      fixture.componentRef.setInput('mode',mode);
+      fixture.detectChanges();
+      return fixture;
+    };
+    const fixture = mount();
+    expect(fixture.nativeElement.querySelector('#session-chapter')).toBeNull();
+    fixture.componentInstance.filter.set('book');
+    fixture.componentInstance.size.set(mode === 'flashcards' ? 0 : 20);
+    fixture.detectChanges();
+    const select = fixture.nativeElement.querySelector('#session-chapter') as HTMLSelectElement;
+    expect(select.value).toBe('0');
+    select.value = '2';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.book-vocabulary-progress').textContent).toContain('Mateus · capítulo 2');
+    fixture.componentInstance.start();
+    expect(start).toHaveBeenLastCalledWith(expect.objectContaining({bookId: 'MAT', chapter: 2, mode}));
+    fixture.destroy();
+    const restored = mount();
+    expect(restored.nativeElement.querySelector('#session-size').value).toBe(mode === 'flashcards' ? '0' : '20');
+    const again = restored.nativeElement.querySelector('#session-chapter') as HTMLSelectElement;
+    expect(again.value).toBe('2');
+    again.value = '0';
+    again.dispatchEvent(new Event('change'));
+    restored.detectChanges();
+    restored.componentInstance.start();
+    expect(start).toHaveBeenLastCalledWith(expect.objectContaining({bookId: 'MAT', chapter: 0, mode}));
+    restored.componentInstance.filter.set('frequent');
+    restored.detectChanges();
+    expect(restored.nativeElement.querySelector('#session-chapter')).toBeNull();
   });
 });

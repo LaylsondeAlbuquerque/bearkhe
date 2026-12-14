@@ -2,6 +2,14 @@ import {greek} from '../../languages/greek/greek';
 import {Injectable,inject,signal} from '@angular/core';
 import {ContentService,VocabularyMismatchError} from '../../content/content.service';
 import {Word} from '../../content/models';
+import {studyStorageKey} from '../../shared/study-storage-key';
+import {greekChapters, hebrewChapters} from './chapter-words';
+
+interface ChapterData {
+  status: 'loading' | 'ready' | 'error';
+  selected: number;
+  words: Map<number, BookWord[]>;
+}
 
 export type BookWordOrder='frequency'|'appearance';
 export interface BookWord {id:string;frequency:number;first:number}
@@ -54,8 +62,59 @@ export class BookVocabularyService {
       return validateBookVocabulary(data,valid());
     }
   }
-  words(bookId:string,order:BookWordOrder):Word[]{
-    const book=this.books().find(b=>b.id===bookId);
-    return book?orderBookWords(book,order).map(w=>this.content.catalog.wordById.get(w.id)!).filter(Boolean):[];
+  // Fetch the selected book only. Keep its compact counts instead of retaining the full text.
+  private readonly chapterData = signal(new Map<string, ChapterData>());
+  readonly chapters = this.chapterData.asReadonly();
+
+  private chapterKey(id: string) {
+    return studyStorageKey(this.content.hebrew ? 'hebrew-vocabulary-chapter-v1' : 'koine-vocabulary-chapter-v1', ':' + id);
+  }
+
+  private savedChapter(id: string): number {
+    try {
+      const saved = Number(localStorage.getItem(this.chapterKey(id)));
+      return Number.isSafeInteger(saved) && saved > 0 && saved <= 150 ? saved : 0;
+    } catch { return 0; }
+  }
+
+  selectChapter(id: string, chapter: number) {
+    const current = this.chapters().get(id);
+    if (!current || (chapter !== 0 && !current.words.has(chapter))) return;
+    this.chapterData.update(all => new Map(all).set(id, {...current, selected: chapter}));
+    try { localStorage.setItem(this.chapterKey(id), String(chapter)); }
+    catch { /* The current selection still works without browser storage. */ }
+  }
+
+  async loadChapters(book: VocabularyBook) {
+    const {id} = book;
+    const previous = this.chapters().get(id);
+    if (previous && previous.status !== 'error') return;
+    const selected = previous?.selected ?? this.savedChapter(id);
+    this.chapterData.update(all => new Map(all).set(id, {selected, status: 'loading', words: new Map()}));
+    try {
+      const path = this.content.hebrew ? 'data/hebrew/reading/books/' : greek.reading + '/';
+      const response = await fetch(new URL(path + encodeURIComponent(id) + '.json', document.baseURI), {cache: 'no-cache'});
+      if (!response.ok) throw Error('Falha ao carregar os capítulos.');
+      const parse = this.content.hebrew ? hebrewChapters : greekChapters;
+      const words = parse(await response.json(), book);
+      this.chapterData.update(all => {
+        const chapter = all.get(id)!.selected;
+        return new Map(all).set(id, {status: 'ready', words, selected: words.has(chapter) ? chapter : 0});
+      });
+    } catch {
+      this.chapterData.update(all => new Map(all).set(id, {...all.get(id)!, status: 'error'}));
+    }
+  }
+
+  scope(bookId: string, chapter = 0): VocabularyBook | undefined {
+    const book = this.books().find(item => item.id === bookId);
+    if (!book || !chapter) return book;
+    const words = this.chapters().get(bookId)?.words.get(chapter);
+    return words && {id: bookId, name: book.name + ' · capítulo ' + chapter, words};
+  }
+
+  words(bookId: string, order: BookWordOrder, chapter = 0): Word[] {
+    const book = this.scope(bookId, chapter);
+    return book ? orderBookWords(book, order).map(w => this.content.catalog.wordById.get(w.id)!).filter(Boolean) : [];
   }
 }

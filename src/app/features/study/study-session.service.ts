@@ -16,6 +16,7 @@ export interface StartSessionOptions {
   wordState?: string;
   limit?: number;
   bookId?:string;
+  chapter?:number;
   bookOrder?:BookWordOrder;
 }
 
@@ -138,7 +139,7 @@ export class StudySessionService {
       });
       if(options.bookId){
         if(this.books.loading()||this.books.error()||!this.books.books().length){this.progress.toast('Carregue o vocabulário do livro antes de começar.');return;}
-        words=this.books.words(options.bookId,options.bookOrder==='appearance'?'appearance':'frequency')
+        words=this.books.words(options.bookId,options.bookOrder==='appearance'?'appearance':'frequency',options.chapter)
           .filter(word=>matchesWordState(state.vocab[word.id],options.wordState||'all'))
           .slice(0,mode==='practice'?limit*3:limit);
       }
